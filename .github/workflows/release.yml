@@ -28,7 +28,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Verify the maintainer-signed APK in the draft
         id: apk
         env:
@@ -43,7 +42,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")"
           mkdir -p build
           gh release download "$TAG" --pattern "Thuis-$version.apk" --dir build
-          sdkmanager 'build-tools;35.0.0'
+          if [[ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          fi
           python3 tools/check-release-apk.py "build/Thuis-$version.apk"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

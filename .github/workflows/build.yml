@@ -26,10 +26,11 @@ jobs:
           version: '11.25.0'
       - run: pnpm install --frozen-lockfile
         working-directory: desktop
-      - uses: android-actions/setup-android@v3
       - name: Install Android and test dependencies
         run: |
-          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+          fi
           curl -fsSL -o "$RUNNER_TEMP/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
           echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum --check
       - name: Test the launcher and desktop installer
