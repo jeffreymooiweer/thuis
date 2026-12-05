@@ -1,0 +1,31 @@
+# Optional, isolated integration fixtures. Never mount production libraries here.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    ports: ["127.0.0.1:18096:8096"]
+    volumes: ["jellyfin-config:/config", "jellyfin-cache:/cache", "./media:/media:ro"]
+    mem_limit: 768m
+    cpus: 1
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+  emby:
+    image: emby/embyserver@sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1
+    ports: ["127.0.0.1:18097:8096"]
+    volumes: ["emby-config:/config", "./media:/media:ro"]
+    mem_limit: 768m
+    cpus: 1
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+  ombi:
+    image: lscr.io/linuxserver/ombi@sha256:19d4f86713e7203d910b4aa431d7176e7a9a22f641beb1047da45aa989296509
+    ports: ["127.0.0.1:13579:3579"]
+    volumes: ["ombi-config:/config"]
+    mem_limit: 512m
+    cpus: 1
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  jellyfin-config:
+  jellyfin-cache:
+  emby-config:
+  ombi-config:

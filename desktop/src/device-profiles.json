@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "reviewed": "2026-10-29",
+  "scope": "Android TV OS and Google TV; a brand match is research context, not a compatibility guarantee.",
+  "platformSource": "https://support.google.com/androidtv/answer/10267283",
+  "partnerSource": "https://tv.google/partners/",
+  "androidPartnerSource": "https://www.android.com/tv/",
+  "families": [
+    {"id":"sony","name":"Sony BRAVIA","aliases":["sony"],"forms":["television"],"source":"https://www.sony.de/electronics/support/articles/00200248","notes":"Android TV and Google TV generations coexist with older non-Android BRAVIA models. Home routing and tuner access vary by firmware. Only the development A95K has device evidence; this is not a brand-wide test."},
+    {"id":"tcl","name":"TCL / iFFALCON","aliases":["tcl","iffalcon"],"forms":["television"],"source":"https://support.tcl.com/en_US/what-is-the-difference-between-android-tv-and-google-tv","notes":"Use the detected operating system. TCL also sells models with other platforms. Google TV runs on Android TV OS."},
+    {"id":"xiaomi","name":"Xiaomi / Mi TV","aliases":["xiaomi","mitv","mi"],"forms":["television","box","stick"],"source":"https://www.mi.com/global/product/xiaomi-tv-box-s-3rd-gen/specs/","notes":"TVs, boxes and sticks differ in RAM, Android version and video decoder support. Older Mi Box releases may be below the app's Android 8 minimum until updated."},
+    {"id":"sharp","name":"Sharp AQUOS","aliases":["sharp"],"forms":["television"],"source":"https://www.sharpconsumer.com/electronics/tv/","notes":"Sharp lists Android TV, Google TV, Roku, TiVo and Titan OS models. Only a detected Android TV OS model is in scope."},
+    {"id":"thomson","name":"THOMSON","aliases":["thomson"],"forms":["television","box","stick"],"source":"https://tv.mythomson.com/collections/google-tvs","notes":"Android/Google TV models and streaming devices are in scope; Fire TV and TiVo variants are not. Streaming boxes have no built-in broadcast tuner."},
+    {"id":"philips","name":"Philips / TP Vision","aliases":["philips","tpvision","tp vision"],"forms":["television"],"source":"https://www.philips.co.uk/c-m-so/tv/oled-tvs","notes":"Google TV and Android TV models coexist with Titan OS and region-specific platforms. Preserve Ambilight, remote, tuner and picture-processing services."},
+    {"id":"google","name":"Google streaming devices","aliases":["google"],"forms":["box","dongle"],"source":"https://tv.google/","notes":"Google TV Streamer and Chromecast with Google TV are candidates. Cast-only Chromecasts cannot install this APK. No integrated broadcast tuner."},
+    {"id":"nvidia","name":"NVIDIA SHIELD TV","aliases":["nvidia"],"forms":["box"],"source":"https://www.nvidia.com/en-us/shield/","notes":"Check OS, WebView, decoder and storage capabilities on the actual generation. A network tuner or IPTV source is needed for broadcast-style Live TV."},
+    {"id":"hisense","name":"Hisense","aliases":["hisense"],"forms":["television"],"source":"https://tv.google/partners/","notes":"Google TV models are in scope. VIDAA, Roku and Fire TV models are separate platforms, regardless of the same brand name."},
+    {"id":"skyworth","name":"Skyworth / coocaa / CHiQ","aliases":["skyworth","coocaa","chiq","changhong"],"forms":["television","box"],"source":"https://tv.google/partners/","notes":"Select by measured Android TV features and firmware. Region and OEM variants prevent blanket package-removal rules."},
+    {"id":"onn","name":"onn. streaming devices","aliases":["onn","onn.","walmart"],"forms":["box","stick"],"source":"https://tv.google/partners/","notes":"Google TV/Android TV streaming products only. The onn. label also appears on other device categories."},
+    {"id":"nokia","name":"Nokia streaming devices","aliases":["nokia"],"forms":["box"],"source":"https://tv.google/partners/","notes":"Verify device brand as well as OEM manufacturer. Do not infer tuner availability from a product family name."},
+    {"id":"homatics","name":"Homatics / RockTek","aliases":["homatics","rocktek"],"forms":["box","dongle"],"source":"https://tv.google/partners/","notes":"Storage, Dolby Vision profiles and hardware decoders vary. Use runtime capability detection."},
+    {"id":"mecool","name":"MECOOL","aliases":["mecool"],"forms":["box","stick"],"source":"https://tv.google/partners/","notes":"Verify the actual Android TV OS build. A brand or Play Store package alone does not prove device certification."},
+    {"id":"strong","name":"STRONG","aliases":["strong"],"forms":["television","box","stick"],"source":"https://tv.google/partners/","notes":"Google TV/Android TV models only; detect capability and firmware before enabling device management."},
+    {"id":"regional","name":"Regional/OEM Android TV devices","aliases":["jvc","toshiba","vestel","haier","grundig","beko","panasonic","kivi","konka","realme","motorola","kogan","blaupunkt","metz"],"forms":["television","box"],"source":"https://www.android.com/tv/","notes":"These brands can use different operating systems by region or licensee. No OEM-specific debloat permission is inferred from this family."},
+    {"id":"projector","name":"Android TV / Google TV projectors","aliases":["benq","anker","nebula","epson","valerion"],"forms":["projector"],"source":"https://tv.google/partners/","notes":"Confirm Android TV OS on the actual unit or attached dongle. Preserve focus, keystone, cooling and projector-control components."}
+  ]
+}

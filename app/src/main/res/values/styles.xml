@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#101113</item>
+        <item name="android:colorAccent">#EAB94D</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="LiveTvDialogTheme" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorBackgroundFloating">#131416</item>
+        <item name="android:windowBackground">#131416</item>
+        <item name="android:textColorPrimary">#F4F4F4</item>
+        <item name="android:textColorSecondary">#B8B8B8</item>
+        <item name="android:colorAccent">#EAB94D</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowMinWidthMajor">58%</item>
+    </style>
+</resources>

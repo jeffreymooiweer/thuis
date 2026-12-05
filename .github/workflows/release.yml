@@ -1,0 +1,139 @@
+name: Build installers and publish a release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing draft release tag (for example v0.7.0-dev40)'
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
+      commit: ${{ steps.apk.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify the maintainer-signed APK in the draft
+        id: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-dev[0-9]+)?$ ]]
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          version="$(node -p "require('./desktop/package.json').version")"
+          test "v$version" = "$TAG"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")"
+          mkdir -p build
+          gh release download "$TAG" --pattern "Thuis-$version.apk" --dir build
+          sdkmanager 'build-tools;35.0.0'
+          python3 tools/check-release-apk.py "build/Thuis-$version.apk"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-tv
+          path: build/Thuis-*.apk
+          if-no-files-found: error
+  desktop:
+    needs: android
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, name: Windows-x64, bundles: nsis}
+          - {os: macos-15, name: macOS-Apple-Silicon, bundles: dmg}
+          - {os: macos-15-intel, name: macOS-Intel, bundles: dmg}
+          - {os: ubuntu-24.04, name: Linux-x64, bundles: 'deb,appimage'}
+          - {os: ubuntu-24.04-arm, name: Linux-arm64, bundles: 'deb,appimage'}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.android.outputs.commit }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - if: runner.os == 'Linux'
+        name: Install the Linux window and packaging libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 file
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-tv
+          path: build
+      - name: Stage the license for this exact Node runtime
+        shell: bash
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/nodejs/node/$(node --version)/LICENSE" -o "$RUNNER_TEMP/node-license"
+          echo "THUIS_NODE_LICENSE=$RUNNER_TEMP/node-license" >> "$GITHUB_ENV"
+      - name: Prepare the installer
+        run: python tools/stage-desktop.py
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+      - name: Build with the native system webview
+        run: pnpm exec tauri build --bundles "${{ matrix.bundles }}"
+        working-directory: desktop
+        env:
+          NO_STRIP: 'true'
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+      - name: Collect the packages for this computer
+        run: python tools/stage-desktop.py --collect "${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.name }}
+          path: release/*
+          if-no-files-found: error
+  publish:
+    needs: [android, desktop]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.android.outputs.commit }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: release
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-tv
+          path: release
+      - name: Publish the complete downloads together
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          cd release
+          sha256sum Thuis-* > SHA256SUMS.txt
+          gh release upload "$TAG" Thuis-Installer-* SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --draft=false

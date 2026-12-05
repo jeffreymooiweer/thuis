@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/home_bridge_description"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:packageNames="com.google.android.apps.tv.launcherx,com.google.android.tungsten.setupwraith,nl.thuis.launcher"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
+    android:notificationTimeout="0"
+    android:canRetrieveWindowContent="false"
+    android:canPerformGestures="false"
+    android:canRequestFilterKeyEvents="true"
+    android:settingsActivity="nl.thuis.launcher.MainActivity" />

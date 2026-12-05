@@ -1,0 +1,1362 @@
+[
+  {
+    "package": "nl.thuis.launcher.device07tests",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.helpguidecontents",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.upgradesetup",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.settings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.my5launcher",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.android.cts.priv.ctsshim",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.braviasyncmenu",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.homekit",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.uei.quicksetsdk.sony",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.noderuntime.normal",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.dhcpophostname.overlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.ext.services",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.apps.mediashell",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.katniss",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.hddmgr",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.dynsystem",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.HomeTheatreControl",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "de.hdplus.tvapp.androidtv",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.b2b.deviceadminsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.calendar",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.settings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvinput.provider",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sonybugreportsys",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.media",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.adminpassword",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.otaurlprovisioning",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.demosupport",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.onetimeinitializer",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.ext.shared",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.recservice",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.irblaster",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sensingcamera.fwupdate",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.soundslauncher",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.audiooutput",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.plexapp.android",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.formulaone.production",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.promos",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.operatorapputil.service",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.recapp",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.braviasyncservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.braviasyncsetting",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sktvfb",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.timers",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.update",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sonyericsson.dlna",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.apps.tv.launcherx",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.iswpowersavingsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.externalstorage",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sonysystemservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.htmlviewer",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvx.overlay.italy",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvinput.tuner",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.companiondevicemanager",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "android.autoinstalls.config.sony.bravia",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.common.base.AccessibilityText",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.seeds.iot",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.downloads",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.tv",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.frameworkpackagestubs",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.networkstack.inprocess",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "nl.rtl.videoland.v2",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.usbmsgservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.qterics.da.product",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.settings.gms.resoverlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.notificationcenter",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.mediatek.agent",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.tungsten.setupwraith",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.osdplanevisibilitymanager",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.rs232csupport",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.preinappfiltering",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.modules.permissioncontroller",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvpositionscreen",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.googlewebview",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.spotify.tv.android",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.browser.webappruntime",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.overlay.settingsprovider",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.vending",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.pacprocessor",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.QuickSetupCustomizer",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.broadcastclock.broadcastrequirementcontrol",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.seeds.iot.remotestart",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.connectivity.resources",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.livingfit",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.systemcontrolproxy",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.certinstaller",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.marvin.talkback",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.pictureaudio.autoadjustsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sonytab",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.networkstack.tethering.inprocess.rro",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.oadservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "nl.nlziet",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "nextapp.fx",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.noderuntimeextension.bpk",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.instagram.airwave",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.servicemode",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sonypicturescore",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.osat.music",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.android.backupconfirm",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.panelsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.vewd.core.integration.dia",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "nl.thuis.launcher",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.webapi.core",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.reminderservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.browser.webappservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sonyprofilelock",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.interactivetvutil.output",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.statementservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.gestureapp",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.systemupdate",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvsettingsbroadcast",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.settings.intelligence",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.launcherxcustomizer",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.apple.atve.sony.appletv",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.customersupport",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.huey.dlna.renderersettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.vendorprotocol",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.b2b.ipcontrolsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.privacypolicy",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.permissioncontroller",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.settings.overlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.amazon.amazonvideo.livingroom",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.mediatek.backgrounddetection",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.settings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.wifi.resources.rro",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.dolby.android.audio.service",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.sharedstoragebackup",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.smartmediaapp",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.android.printspooler",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.dreams.basic",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.videoframeserver",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.settings.auto_generated_rro_product__",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.modules.ext.services",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.seconddispsetting",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.youview.poa",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.android.se",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.inputdevices",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.multiscreendemo",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.connecteddevicesettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "se.hedekonsult.pvrlive",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.hotelmode",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "tv.samba.ssm.ui",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.ime.chww",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvx.overlay.sortui",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.imeproxy",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.modulemetadata",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.demosystemsupport",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.webview",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.countrysetting",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.softwarelicense",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.usercontext",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.quicksetup",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.accessibility.tutorial",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.keychain",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.youtube.tvmusic",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.iplayerlauncher",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.itvlauncher",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.accessibilityshortcutframeworkoverlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.packageinstaller",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.ardlauncher",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.configsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.gms",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.gsf",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.tts",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.wifi.resources",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.calibrationmonitor",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.partnersetup",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.localtransport",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "nl.jeffrey.apkinstaller",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.videos",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.sonyloglevelsettingsys",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.irbservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.iswaccessibility",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sonyselect",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.ecodashboard",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.proxyhandler",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sensingcamera.settings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.modules.permissioncontroller.forframework",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.connectivity.resources.rro",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.feedback",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.frameworkextension",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.syncadapters.calendar",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.managedprovisioning",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.prosettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "flar2.homebutton",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.importexport",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.soundpicker",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.noderuntime.privilege",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.smarthelp",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.vewd.core.service",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.airplayapp",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "tv.samba.ssm",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "mtktvapi.agent",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.devicecontrolservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.softap",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.sony.dtv.lastaccess",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.esaba.downloader.browserplugin",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.distancealert",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sensingfusionservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.acousticautocalibration",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sonyericsson.idd.agent",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.homenetwork",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.settings.google.resoverlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.limelight",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.overlay.networkstack.inprocess",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.browser.webappruntimeextension",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.apps.tv.dreamx",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.hbbtvplayer",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.settingsprovider",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.interactivetvutil",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.networkstack.tethering.inprocess",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.networkstack.permissionconfig",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.wifi.resources.overlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.networkstack.tethering.rro",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.talpa.kijk",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.broadcastservicesetup",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.nvidia.geforcenow",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.mediatek.dmagent",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.cts.ctsshim",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.gtvssettingsprovider",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.seeds.auth",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.netflix.partner.ncm",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.modules.modulemetadata.forframework",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.audiosysteminfoprovider",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.parentalcontrolsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.mediatek.network",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.youtube.tv",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.ondservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.frame",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.tv.settings.vendor.resoverlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvapi",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.vpndialogs",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.noderuntimeextension.node_20_11_1",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvsettingsbroadcast.overlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.hrtfsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.overlay.gtvsconfigx",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.globalkeyoverlay",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.shell",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvinput.external",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.wallpaperbackup",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.remotecontrolsettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.userdictionary",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.media.module",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.serviceinformation",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.hotspot2.osulogin",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.da.service",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.tv.remote.service",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.location.fused",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.all4launcher",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.android.systemui",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.assistantadapter",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.b2b.webappruntimedrm",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvx",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.networksettings",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.customersupport.provider.res",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "android.auto_generated_rro_product__",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.play.games",
+    "system": true,
+    "disabled": true
+  },
+  {
+    "package": "com.netflix.ninja",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.bluetooth",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.providers.contacts",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.tvinput.hardwaremanager",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.android.captiveportallogin",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.disney.disneyplus",
+    "system": false,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.sonyvendorservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.eulaviewer",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.voicesearch",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.provider.modelvariation",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.google.android.inputmethod.latin",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.broadcastclock.clocksyncservice",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.browser.webappplatform",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.dtv.citool",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.sony.huey.dlna.module",
+    "system": true,
+    "disabled": false
+  },
+  {
+    "package": "com.vendor.optionaltool",
+    "system": true,
+    "disabled": false
+  }
+]

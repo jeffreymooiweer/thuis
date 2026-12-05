@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'nl.thuis.launcher'
+    compileSdk 36
+    defaultConfig { applicationId 'nl.thuis.launcher'; minSdk 26; targetSdk 32 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    buildTypes { release { minifyEnabled false } }
+    // User-supplied audio stays local and survives regeneration of public defaults.
+    if (findProperty('thuisPublicAudio') != 'true') {
+        sourceSets {
+            debug.res.srcDir rootProject.file('.local-audio/res')
+            release.res.srcDir rootProject.file('.local-audio/res')
+        }
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '1536m'
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+            systemProperty 'thuis.screenshots', file('../test-results/live-player-redesign').absolutePath
+            jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED', '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-opens=java.base/java.io=ALL-UNNAMED'
+        }
+    }
+    // Sideload release; Play Store target migration is a separate compatibility change.
+    lint { disable 'ExpiredTargetSdkVersion' }
+    packaging { resources.excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*'] }
+}
+// Keep legacy JavaScript out of the checked-in assets and regenerate it when the real screens change.
+def legacyDir = layout.buildDirectory.dir('generated/tv-screens')
+android.sourceSets.main.assets.srcDir(legacyDir)
+def legacyTvScreens = tasks.register('legacyTvScreens', Exec) {
+    inputs.files(fileTree('src/main/assets') { include '*.js', 'i18n/*.js' })
+    inputs.files(rootProject.files('tools/build-tv-screens.cjs', 'tools/legacy-webview.js', 'desktop/pnpm-lock.yaml'))
+    outputs.dir(legacyDir)
+    commandLine 'node', rootProject.file('tools/build-tv-screens.cjs'), legacyDir.get().asFile
+}
+tasks.named('preBuild').configure { dependsOn legacyTvScreens }
+
+dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'org.jsoup:jsoup:1.23.2'
+    implementation 'androidx.core:core:1.7.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.17'
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
+    implementation 'androidx.media3:media3-ui:1.11.1'
+}
+dependencyLocking { lockAllConfigurations() }

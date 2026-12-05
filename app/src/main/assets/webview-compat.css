@@ -1,0 +1,54 @@
+/* The factory WebView on Android TV 9 supports CSS Grid, but predates inset,
+   aspect-ratio and flex gaps. Preserve the bounds and spacing of detail screens. */
+@supports not (inset: 0) {
+  .backdrop-shade, .nav-scrim, .detail-background, .details-modal::after,
+  .live-choice-scrim, .modal-scrim, .startup, .startup-dot-core {
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+  .backdrop { top: 0; right: 0; left: 0; }
+  .poster::before { top: 0; right: 0; bottom: 48%; left: 0; }
+  .poster::after { top: 40%; right: 0; bottom: 0; left: 0; }
+  .media-card .poster::after { top: 55%; }
+  .television-badge { top: .6vw; left: .6vw; }
+  .television-channel { bottom: .8vw; left: .8vw; }
+  .poster .television-logo { bottom: .8vw; right: .8vw; }
+  [dir=rtl] .television-badge { left: auto; right: .6vw; }
+  [dir=rtl] .television-channel { left: auto; right: .8vw; }
+  [dir=rtl] .poster .television-logo { right: auto; left: .8vw; }
+}
+@supports not (aspect-ratio: 1) {
+  /* The store tiles may appear in a fixed-width shelf or a responsive grid. */
+  .store-icon { height: 0; padding-bottom: 100%; }
+  .store-icon img { position: absolute; top: 12%; left: 12%; }
+  .store-shot-image { height: 0; padding-bottom: 56.25%; }
+  .store-shot-image img { position: absolute; top: 0; left: 0; }
+  .store-skeletons div, .directory-card { min-height: 11vw; }
+  .catalog-skeleton i { min-height: 18vw; }
+  .media-card .poster { height: 9vw; }
+  .library-grid .poster, .detail-children .child-poster .poster { height: 15vw; }
+  .now-grid .now-card { min-height: 10vw; }
+  .search-result > img, .search-image-placeholder { height: 19vw; }
+  .person-result > img, .person-result > .search-image-placeholder, .search-result.app-result > img { height: 12vw; }
+}
+@supports not (margin-inline-start: 1px) {
+  .setting > .switch-track, .television-setting .setting-value, .store-toolbar .store-about { -webkit-margin-start: auto; }
+  .setup-modal .wizard-note { -webkit-padding-start: .8vw; -webkit-border-start: 2px solid #55514a; }
+}
+/* Flex gaps shipped together with Chrome 84's appearance property. Grid gaps
+   already worked in 66 and keep their original definitions. */
+@supports not (appearance: none) {
+  .settings-list > * + * { margin-top: .15vw; }
+  .wizard-options > * + * { margin-top: .45vw; }
+  .wizard-navigation > * + * { -webkit-margin-start: 1.3vw; }
+  .wizard-steps li > * + * { -webkit-margin-start: .85vw; }
+  .modal-actions > * + * { -webkit-margin-start: 1.6vw; }
+  .store-actions > * + *, .store-toolbar > * + *, .guide-pages > * + * { -webkit-margin-start: 2vw; }
+  .live-tools > * + * { -webkit-margin-start: 1.8vw; }
+  .catalog-tabs > * + * { -webkit-margin-start: 2vw; }
+  .live-heading .catalog-tabs > * + * { -webkit-margin-start: 2.2vw; }
+  .live-time-controls > * + * { -webkit-margin-start: 1.6vw; }
+  .guide-load-status > * + * { -webkit-margin-start: 1.5vw; }
+  .clock-brand > * + * { -webkit-margin-start: 1vw; }
+  .side-nav .nav-label { -webkit-margin-start: 1.15vw; }
+  .store-toolbar .store-about { -webkit-margin-start: auto; }
+}

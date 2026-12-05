@@ -1,0 +1,10 @@
+Packages:
+  Package [com.google.android.apps.tv.launcherx] (fixture):
+    userId=10168
+    versionCode=831927 minSdk=29 targetSdk=36
+    User 0: ceDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false
+Hidden system packages:
+  Package [com.google.android.apps.tv.launcherx] (fixture):
+    userId=10168
+    versionCode=527057 minSdk=29 targetSdk=33
+    User 0: ceDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false

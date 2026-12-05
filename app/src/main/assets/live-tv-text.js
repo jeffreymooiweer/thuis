@@ -1,0 +1,98 @@
+/* UI copy is translated at its source; provider data and protocol values are unchanged. */
+var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,...values) : key.replace(/\{(\d+)\}/g,(_,i)=>String(values[+i]??""));
+/* Dutch copy for the Live TV boundary. Provider titles and programme data are never translated. */
+window.ThuisLiveText=(()=>{
+ 'use strict';
+ const messages={
+  "The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide.": tr("The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide."),
+  "The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings.": tr("The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings."),
+  "The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide.": tr("The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide."),
+  "Some tuner programmes could not be read. The available programme information is shown.": tr("Some tuner programmes could not be read. The available programme information is shown."),
+
+  "All stream connections are in use. Stop watching or try again later.": tr("Alle streamverbindingen zijn bezet. Stop met kijken of probeer het later opnieuw."),
+  "Use a User-Agent of at most 512 plain characters, without line breaks.": tr("Gebruik maximaal 512 gewone tekens voor de User-Agent, zonder regeleinden."),
+  "Choose a supported guide mode.": tr("Kies een geldige gidsbron."),
+  "Choose a supported guide refresh interval.": tr("Kies een geldige periode voor het vernieuwen van de gids."),
+  "Guide time correction must be between minus and plus 12 hours.": tr("De tijdcorrectie moet tussen -720 en +720 minuten liggen."),
+  "Enter an XMLTV guide address.": tr("Vul een XMLTV-gidsadres in."),
+  "The guide could not be refreshed. Available saved programmes are still shown.": tr("De gids kon niet worden vernieuwd. Beschikbare opgeslagen programma’s blijven zichtbaar."),
+  "The programme guide is unavailable. Check the guide address and source settings.": tr("De programmagids is niet beschikbaar. Controleer het gidsadres en de broninstellingen."),
+
+  "The TV source did not respond in time. Try again.": tr("De tv-bron reageert niet. Probeer het opnieuw."),
+  "The server did not respond in time. Try again.": tr("De server reageert niet. Probeer het opnieuw."),
+  "The TV source is unreachable.": tr("De tv-bron is niet bereikbaar. Controleer het adres en de verbinding."),
+  "Source unreachable": tr("De tv-bron is niet bereikbaar. Controleer het adres en de verbinding."),
+  "This TV source is no longer connected.": tr("Deze bron is niet meer verbonden. Voeg de bron opnieuw toe."),
+  "This source has no country list.": tr("Deze bron heeft geen landenlijst."),
+  "This setup session expired. Connect again.": tr("Het instellen duurde te lang. Log opnieuw in."),
+  "The selected categories are still loading.": tr("Je gekozen categorieën worden nog geladen."),
+  "This setup session was cancelled.": tr("Het instellen is geannuleerd."),
+  "This source changed. Reopen its settings.": tr("Deze bron is gewijzigd. Open de instellingen opnieuw."),
+  "You can connect up to twenty TV sources.": tr("Je kunt maximaal twintig tv-bronnen koppelen."),
+  "Choose your TV categories in source settings.": tr("Kies eerst landen of categorieën bij de instellingen van deze bron."),
+  "This country or category is no longer enabled. Choose another lineup.": tr("Dit land of deze categorie staat niet meer aan. Kies een andere zenderlijst."),
+  "This country or category is no longer available.": tr("Dit land of deze categorie is niet meer beschikbaar."),
+  "Country lineups are available for IPTV accounts and M3U playlists.": tr("Landenindeling is beschikbaar voor IPTV-accounts en M3U-afspeellijsten."),
+  "Choose country order or provider order.": tr("Kies de volgorde per land of van de aanbieder."),
+  "Choose a valid country.": tr("Kies een geldig land."),
+  "This category is no longer available.": tr("Deze categorie is niet meer beschikbaar."),
+  "Choose a supported TV source.": tr("Kies een ondersteunde tv-bron."),
+  "Enter the server address without an API or stream query.": tr("Vul alleen het serveradres in, zonder een API- of streamadres."),
+  "The source returned no playable channels. Check the address and access permissions.": tr("Deze bron geeft geen afspeelbare zenders terug. Controleer het adres en je toegang."),
+  "This channel is no longer available. Refresh the guide.": tr("Deze zender is niet meer beschikbaar. Vernieuw de gids."),
+  "That stream is no longer available.": tr("Deze versie is niet meer beschikbaar."),
+  "Too many saved stream choices. Reset stream choices in source settings.": tr("Er zijn te veel afspeelvoorkeuren opgeslagen. Herstel deze bij de broninstellingen."),
+  "Enable channel grouping in source settings first.": tr("Zet eerst het bundelen van dubbele zenders aan bij de broninstellingen."),
+  "Choose another channel to combine.": tr("Kies een andere zender om samen te voegen."),
+  "This manual group is too large.": tr("Deze groep is te groot. Kies minder zenders."),
+  "No access to this TV source. Check your credentials and server permissions.": tr("Geen toegang tot deze bron. Controleer je inloggegevens en de toegang op de server."),
+  "The tuner is busy or the channel is unavailable.": tr("De ontvanger is bezet of de zender is niet beschikbaar."),
+  "The TV source returned an invalid redirect.": tr("De tv-bron verwijst naar een ongeldig adres."),
+  "The TV source returned an invalid address.": tr("De tv-bron geeft een ongeldig adres terug."),
+  "The TV source redirects too many times.": tr("De tv-bron blijft doorverwijzen. Controleer het bronadres."),
+  "Channels loaded, but the programme guide is temporarily unavailable.": tr("De zenders zijn geladen. De programmagids is tijdelijk niet beschikbaar."),
+  "Choose a country with fewer than 129 categories.": tr("Deze landengroep is te groot. Kies maximaal 128 losse categorieën bij de broninstellingen."),
+  "Channel limit reached. Choose fewer categories in source settings.": tr("Het maximumaantal zenders is bereikt. Kies minder categorieën bij de broninstellingen."),
+  "Some categories could not be loaded. Refresh to try again; available channels remain usable.": tr("Sommige categorieën konden niet worden geladen. Vernieuw de gids om het opnieuw te proberen. Andere zenders blijven beschikbaar."),
+  "The channel list changed. Refresh the guide.": tr("De zenderlijst is gewijzigd. Vernieuw de gids."),
+  "This TV tuner is no longer available.": tr("Deze tv-ontvanger is niet meer beschikbaar."),
+  "Allow Thuis to read TV listings to view shared tuner channels and their guide.": tr("Geef Thuis toegang tot de zenderlijst om de gedeelde zenders en gids te zien."),
+  "Allow TV listings access.": tr("Geef Thuis toegang tot de zenderlijst."),
+  "No shared channels.": tr("Deze tv deelt geen zenders met Thuis."),
+  "No shared tuner channels were found. Set up channels in the existing TV app; some TVs do not share their listings with other apps.": tr("Geen gedeelde tunerzenders gevonden. Stel zenders in via de tv-app. Sommige tv’s delen hun zenderlijst niet."),
+  "Android restricts the built-in tuner on this TV. You can open the existing TV app here.": tr("Android beperkt de ingebouwde ontvanger op deze tv. Open hier de bestaande tv-app."),
+  "This tuner channel is inaccessible.": tr("Deze tunerzender is niet toegankelijk."),
+  "This channel requires protected playback that this integration does not support.": tr("Deze bron ondersteunt de beveiligde weergave van deze zender niet."),
+  "The TV tuner is unavailable.": tr("De tv-ontvanger is niet beschikbaar."),
+  "Enter the server URL only, without a playlist or login query.": tr("Vul alleen het serveradres in, zonder afspeellijst of inloggegevens in de link."),
+  "Enter your provider username and password.": tr("Vul de gebruikersnaam en het wachtwoord van je aanbieder in."),
+  "The provider returned an invalid API response.": tr("De aanbieder geeft een ongeldig antwoord. Controleer het serveradres."),
+  "Login failed. Check your provider username and password.": tr("Inloggen mislukt. Controleer je gebruikersnaam en wachtwoord."),
+  "This IPTV account is not active. Check your subscription with the provider.": tr("Dit IPTV-account is niet actief. Controleer je abonnement bij de aanbieder."),
+  "This account does not offer a supported live stream format.": tr("Dit account biedt geen ondersteund streamformaat."),
+  "The provider did not return live TV categories.": tr("De aanbieder geeft geen tv-categorieën terug."),
+  "This provider returned too many categories.": tr("De aanbieder geeft te veel categorieën terug."),
+  "This account has no live TV categories.": tr("Dit account heeft geen live-tv-categorieën."),
+  "Choose at least one category.": tr("Kies minstens één land of categorie."),
+  "A selected category is no longer available. Reopen the category list.": tr("Een gekozen categorie is niet meer beschikbaar. Open de landenkeuze opnieuw."),
+  "Choose the live TV categories to load.": tr("Kies de landen of categorieën die je wilt laden."),
+  "Choose one of your enabled categories.": tr("Kies één van je ingeschakelde categorieën."),
+  "The provider did not return channels for this category.": tr("De aanbieder geeft voor deze categorie geen zenders terug."),
+  "This category contains more than 5,000 channels. Choose a smaller category from this provider.": tr("Deze categorie bevat meer dan 5.000 zenders. Kies een kleinere categorie."),
+  "Some programme information is temporarily unavailable.": tr("Sommige programma-informatie is tijdelijk niet beschikbaar."),
+  "Use a complete HTTP or HTTPS address without a username in the URL.": tr("Vul een volledig HTTP- of HTTPS-adres in, zonder gebruikersnaam in de link."),
+  "This address does not contain an M3U playlist.": tr("Dit adres bevat geen M3U-afspeellijst."),
+  "The guide contains unsupported XML entities.": tr("Het bestand met de programmagids heeft een niet-ondersteunde indeling."),
+  "Guide unavailable": tr("De gids is niet beschikbaar."),
+  "All countries": tr("Alle landen"),
+  "Unassigned": tr("Zonder land"),
+  "Add a tuner, playlist or media service to build your guide.": tr("Voeg een tv-bron toe om je gids te vullen.")
+};
+ function message(value){if(!value)return '';if(messages[value])return messages[value];if(Object.values(messages).includes(value))return value;let match=value.match(/^The TV source returned HTTP (\d+)\.$/);if(match)return tr("De tv-bron geeft fout {0}. Probeer het opnieuw.", match[1]);match=value.match(/^Choose up to (\d+) categories at a time\.$/);if(match)return tr("Kies maximaal {0} categorieën tegelijk.", match[1]);return tr("Dit is niet gelukt. Controleer de bron en je verbinding en probeer het opnieuw.");}
+ function response(data){const out={...data};for(const key of ['error','warning','message'])if(out[key])out[key]=message(out[key]);return out;}
+ function country(code,fallback=''){if(code==='all')return tr("Alle landen");if(!/^[A-Z]{2}$/.test(code||''))return messages[fallback]||fallback;try{return new Intl.DisplayNames([globalThis.ThuisI18n?.locale||'nl'],{type:'region'}).of(code);}catch(e){return fallback||code;}}
+ const profiles={"Main networks": tr("Hoofdzenders"), "Dutch and French": tr("Nederlands en Frans"), "Flanders": tr("Vlaanderen"), "Wallonia / French-speaking Brussels": tr("Wallonië / Franstalig Brussel"), "England / shared UK networks": tr("Engeland / Britse hoofdzenders"), "Scotland": tr("Schotland"), "Wales": tr("Wales"), "Northern Ireland": tr("Noord-Ierland"), "Northern Germany": tr("Noord-Duitsland"), "Western Germany": tr("West-Duitsland"), "Southern Germany": tr("Zuid-Duitsland"), "Eastern Germany": tr("Oost-Duitsland"), "All language regions": tr("Alle taalgebieden"), "German-speaking Switzerland": tr("Duitstalig Zwitserland"), "French-speaking Switzerland": tr("Franstalig Zwitserland"), "Italian-speaking Switzerland": tr("Italiaanstalig Zwitserland"), "Catalonia": tr("Catalonië"), "Basque Country": tr("Baskenland"), "Galicia": tr("Galicië"), "Andalusia": tr("Andalusië"), "National networks": tr("Landelijke zenders"), "English and French": tr("Engels en Frans"), "English-language networks": tr("Engelstalige zenders"), "French-language networks / Quebec": tr("Franstalige zenders / Québec"), "Sao Paulo": tr("São Paulo"), "National / Hindi": tr("Landelijk / Hindi"), "Tamil": tr("Tamil"), "Telugu": tr("Telugu"), "Malayalam": tr("Malayalam"), "Kannada": tr("Kannada"), "Bengali": tr("Bengaals"), "Marathi": tr("Marathi"), "Punjabi": tr("Punjabi"), "Gujarati": tr("Gujarati"), "Tokyo / national network baseline": tr("Tokio / landelijke hoofdzenders"), "themes and names": tr("thema en naam"), "Themes and names only": tr("Alleen thema en naam")};
+ function profile(value){if(value.startsWith("Default · "))return tr("Standaard · {0}", profile(value.slice(10)));return profiles[value]||value;}
+ const sports={'Combat sports':tr("Vechtsport"),'Other sport':tr("Overige sport"),Football:tr("Voetbal"),Soccer:tr("Voetbal"),Basketball:tr("Basketbal"),Baseball:tr("Honkbal"),'Ice hockey':tr("IJshockey"),Hockey:tr("Hockey"),Motorsport:tr("Motorsport"),Tennis:tr("Tennis"),Cycling:tr("Wielrennen"),Golf:tr("Golf"),Rugby:tr("Rugby"),Cricket:tr("Cricket"),Boxing:tr("Boksen"),Darts:tr("Darts"),'American football':tr("Amerikaans voetbal"),'Formula 1':tr("Formule 1"),Volleyball:tr("Volleybal"),Handball:tr("Handbal"),Athletics:tr("Atletiek"),Swimming:tr("Zwemmen")};
+ return {message,response,country,profile,sport:value=>sports[value]||value};
+})();

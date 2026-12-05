@@ -1,0 +1,9 @@
+{
+  "generator": "tools/generate-startup-audio.py",
+  "license": "MIT",
+  "durationSeconds": 1.08,
+  "rate": 44100,
+  "channels": 2,
+  "outputSha256": "9626523bbfcdad74084803c88530abd3cd0be2163ed0a2c0c2e442fea8830d6f",
+  "processing": "Original synthesized click with short stereo reflections; no sampled audio."
+}

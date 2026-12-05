@@ -1,0 +1,21 @@
+package nl.thuis.launcher;
+import org.json.*;import java.util.*;import java.nio.charset.StandardCharsets;
+public final class LiveTvDataTest {
+ static int n;static void check(boolean value){n++;if(!value)throw new AssertionError("Live TV assertion "+n);}
+ public static void main(String[] args)throws Exception{
+  String playlist="\uFEFF#EXTM3U\n#EXTINF:-1 tvg-id=\"one\" tvg-chno=\"7.2\" group-title=\"Nieuws, regio\",Eerste zender\nhttp://media.test/one.m3u8?token=secret\n#EXTINF:-1 tvg-id=\"two\",Tweede\nstreams/two.ts\n#EXTINF:-1 tvg-id=\"one\",Dubbel\nhttp://media.test/one.m3u8?token=secret\n#EXTINF:-1,Bad\nfile:///data/private\n";
+  List<LiveTvData.Channel> a=LiveTvData.playlist(playlist,"src_test","http://media.test/list.m3u");check(a.size()==2);check(a.get(0).number.equals("7.2"));check(a.get(0).title.equals("Eerste zender"));check(a.get(0).group.equals("Nieuws, regio"));check(a.get(1).stream.equals("http://media.test/streams/two.ts"));check(!a.get(0).publicJson().toString().contains("secret"));check(!a.get(0).publicJson().has("stream"));
+  check(a.get(0).id.equals(LiveTvData.playlist(playlist.replace("token=secret","token=new"),"src_test","http://media.test/list.m3u").get(0).id));check(!a.get(0).id.equals(LiveTvData.playlist(playlist,"other","http://media.test/list.m3u").get(0).id));
+  for(String bad:new String[]{"file:///etc/passwd","javascript:alert(1)","content://channels/1","http://user:pass@host/list","https://example.test/#token"}){boolean rejected=false;try{LiveTvData.url(bad);}catch(Exception e){rejected=true;}check(rejected);}
+  check(LiveTvData.sameOrigin("http://server:80/path","http://server/stream"));check(!LiveTvData.sameOrigin("http://server:9981","http://server:5004"));check(!LiveTvData.sameOrigin("http://server","https://server"));check(!LiveTvData.sameOrigin("https://one.test","https://two.test"));
+  long start=LiveTvData.xmlTime("20261028090000 +0100"),end=LiveTvData.xmlTime("20261028100000 +0100");check(start==java.time.Instant.parse("2026-10-28T08:00:00Z").toEpochMilli());check(LiveTvData.xmlTime("20261028080000 Z")==start);check(LiveTvData.xmlTime("bogus")==0);
+  String xml="<?xml version=\"1.0\"?><tv><programme channel=\"one\" start=\"20261028090000 +0100\" stop=\"20261028100000 +0100\"><title>Nieuws &amp; weer</title><desc>Een beschrijving</desc></programme><programme channel=\"missing\" start=\"20261028090000 +0100\" stop=\"20261028100000 +0100\"><title>Niet gekoppeld</title></programme></tv>";
+  JSONArray epg=LiveTvData.xmltv(xml.getBytes(StandardCharsets.UTF_8),a,start,end);check(epg.length()==1);check(epg.getJSONObject(0).getString("channel").equals(a.get(0).id));check(epg.getJSONObject(0).getString("title").equals("Nieuws & weer"));check(LiveTvData.xmltv(xml.getBytes(StandardCharsets.UTF_8),a,end,end+1000).length()==0);
+  for(String encoding:new String[]{"UTF-8","UTF-16"}){boolean rejected=false;try{LiveTvData.xmltv("<!DOCTYPE tv [<!ENTITY x SYSTEM 'file:///etc/passwd'>]><tv/>".getBytes(encoding),a,start,end);}catch(Exception e){rejected=true;}check(rejected);}
+  JSONArray hr=new JSONArray("[{\"GuideNumber\":\"1\",\"GuideName\":\"One\",\"URL\":\"http://tuner:5004/auto/v1\"},{\"GuideNumber\":\"2\",\"GuideName\":\"Secure\",\"URL\":\"http://tuner:5004/auto/v2\",\"DRM\":1}]");List<LiveTvData.Channel> h=LiveTvData.hdhomerun(hr,"h");check(h.size()==2);check(h.get(0).publicJson().getBoolean("canPlay"));check(!h.get(1).publicJson().getBoolean("canPlay"));check(h.get(1).drm);
+  String uuid="123456789012345678901234567890ab";List<LiveTvData.Channel> t=LiveTvData.tvheadend(new JSONArray().put(new JSONObject().put("uuid",uuid).put("name","TVH").put("number","4.1")).put(new JSONObject().put("uuid","../escape")),"tvh","http://server:9981");check(t.size()==1);check(t.get(0).stream.equals("http://server:9981/stream/channel/"+uuid));check(t.get(0).number.equals("4.1"));
+  JSONArray tp=LiveTvData.tvhPrograms(new JSONArray().put(new JSONObject().put("channelUuid",uuid).put("start",start/1000).put("stop",end/1000).put("title","TVH programme")),t,start,end);check(tp.length()==1);check(tp.getJSONObject(0).getString("channel").equals(t.get(0).id));
+  boolean rejected=false;try{LiveTvData.playlist("<html>Login</html>","x","https://server");}catch(Exception e){rejected=true;}check(rejected);
+  System.out.println("Live TV: "+n+" assertions passed.");
+ }
+}

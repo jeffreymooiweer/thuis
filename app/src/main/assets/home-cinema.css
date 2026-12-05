@@ -1,0 +1,52 @@
+/* A reversible collapse in the user's shelf order. App order and horizontal scroll are retained. */
+#appShelf{transition:margin-bottom 440ms cubic-bezier(.22,1,.36,1),transform 440ms cubic-bezier(.22,1,.36,1),opacity 260ms ease;transform:translateY(0);opacity:1}
+#homeRows{display:flex;flex-direction:column}
+#contentShelves,#recommendationRows{display:contents}
+#homeRows .shelf{flex-shrink:0}
+#connectionNote{order:999}
+.cinema-mode #appShelf{transform:translateY(-3.5vw);opacity:0;pointer-events:none}
+.cinema-mode #appShelf{margin-bottom:calc(-1 * var(--app-height,0px))}
+.cinema-mode .slider-controls{visibility:hidden;pointer-events:none}
+#homeRows{transition:opacity 420ms ease;opacity:1}
+.preview-quiet #homeRows{opacity:0;pointer-events:none}
+.preview-quiet .hero-summary{display:block;-webkit-line-clamp:unset;max-width:42vw;max-height:var(--preview-description-space,32vh);overflow-y:auto;scrollbar-width:none;color:#e0e1e4;text-shadow:0 .08vw .3vw #0009}
+.preview-quiet .hero-summary::-webkit-scrollbar{display:none}
+.hero-preview-status{position:absolute;right:var(--edge);bottom:2.2vw;max-width:34vw;font-size:.9vw;color:#d2d5da;letter-spacing:.01vw;text-shadow:0 .1vw .4vw #000;pointer-events:none}
+.hero-preview-status[data-status=playing]::before{content:'▶';display:inline-block;margin-right:.55vw;color:var(--gold);font-size:.7vw}
+/* The native video surface is behind the normal WebView. Only the background opens up. */
+html.native-preview,html.native-preview body,html.native-preview #screen{background:transparent}
+/* No native preview runs in memory-saving mode; an opaque page avoids blending it. */
+html.native-preview.low-memory,html.native-preview.low-memory body,html.native-preview.low-memory #screen{background:#101113}
+.preview-visible .backdrop{opacity:0!important}
+.preview-visible .backdrop-shade{background:linear-gradient(90deg,rgba(12,14,17,.94),rgba(12,14,17,.7) 30%,rgba(12,14,17,.05) 72%),linear-gradient(0deg,#101113 0%,rgba(16,17,19,.96) 22%,rgba(16,17,19,.45) 39%,transparent 70%,rgba(8,10,14,.35))}
+.backdrop-shade{transition:opacity 420ms ease}
+.preview-quiet .backdrop-shade{opacity:.7}
+@media(max-aspect-ratio:4/3){.hero-preview-status{font-size:1.4vw;max-width:45vw}}
+.television-badge{position:absolute;inset-block-start:.6vw;inset-inline-start:.6vw;background:#15171bcc;padding:.3vw .5vw;border-radius:.3vw;font-size:.8vw;letter-spacing:.04em;color:#fff}
+.poster .television-logo{position:absolute;inset-block-end:.8vw;inset-inline-end:.8vw;width:3.5vw;height:2.1vw;object-fit:contain;filter:drop-shadow(0 .1vw .15vw #000)}
+.television-channel{position:absolute;inset-block-end:.8vw;inset-inline-start:.8vw;font-size:1vw;color:#eee}
+.programme-no-art{background:radial-gradient(ellipse at top right,#35525c,#1a2028 70%)}
+.programme-detail-art{width:100%;max-height:13vw;object-fit:cover;border-radius:.6vw;margin-block:.8vw}
+.programme-credit{font-size:.85vw;color:var(--muted);overflow-wrap:anywhere}
+.recording-row{padding:1vw 0;border-bottom:1px solid #ffffff12}.recording-row h3{margin:0}.recording-row p{margin:.5vw 0}.recording-state{color:var(--gold);font-size:1vw}
+
+.television-setting{width:100%;text-align:start}.television-setting>span:first-child{flex:1;white-space:normal;max-width:calc(100% - 4vw)}.television-setting .setting-value{margin-inline-start:auto}
+
+.television-card .poster>.programme-art{width:100%;height:100%;object-fit:cover}
+
+.programme-detail-portrait{object-fit:contain;background:#15191f}
+
+.home-row-list{display:flex;flex-direction:column;gap:.45vw;margin:1vw 0}
+.home-row-setting{display:flex;align-items:stretch;gap:.4vw;border-bottom:1px solid #ffffff16}
+.home-row-setting>.setting{flex:1;min-width:0;border:0;margin:0}
+.home-row-setting>.row-grip{padding:.4vw .45vw;min-width:1.7vw;border:0;background:transparent;font-size:1.8vw;line-height:1;border-radius:.4vw}
+.home-row-setting>.row-grip:focus{background:#ffffff10;color:#fff}
+.home-row-setting.is-moving{background:#dcc27912;border-radius:.5vw;box-shadow:inset .16vw 0 #dcc279;position:relative;z-index:2}
+[dir=rtl] .home-row-setting.is-moving{box-shadow:inset -.16vw 0 #dcc279}
+.home-row-setting.is-moving>.setting:disabled{opacity:1;color:#fff}
+.home-row-setting.is-moving>.row-grip{color:#e5c979;background:#e5c97918}
+#homeRowHelp.moving{color:#e5c979}
+.home-row-setting>.row-grip:disabled{opacity:.25}
+.home-row-setting [role=switch][aria-checked=false]{color:#999}
+.home-empty{padding:1vw 0;color:#bfc1c5}
+.home-empty .pill{margin-inline-end:1vw}

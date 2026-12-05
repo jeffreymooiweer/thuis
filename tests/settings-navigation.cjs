@@ -1,0 +1,6 @@
+'use strict';
+// Follow visible UI routes after the settings simplification; no internal UI hooks.
+const parents={wizard:'helpSettings',about:'helpSettings',visibleApps:'homeLayout',homeRowsSettings:'homeLayout',arrange:'homeLayout',heroSettings:'homeLayout',sourceOrder:'heroSettings',requestsSettings:'services',discoverySettings:'services',liveSettings:'services',homeBridge:'advancedSettings',stockHome:'advancedSettings',privacyFilter:'advancedSettings',debloatPreferences:'advancedSettings',preserveSettings:'debloatPreferences',protectedApps:'preserveSettings',filterDomains:'privacyFilter',dreamOptions:'screensaverSettings',dreamPhotos:'dreamOptions','discover:advanced':'discoverySettings','discover:tmdbForm':'discover:advanced'};
+async function click(p,action){const control=p.locator('#modal [data-action="'+action+'"]').first();if(!await control.count()){try{await control.waitFor({state:'attached',timeout:300});}catch{}if(!await control.count()&&parents[action])await click(p,parents[action]);}await control.click();}
+async function root(p){for(let i=0;i<15&&await p.locator('#modalScrim').isVisible();i++)await p.keyboard.press('Escape');await p.locator('.utilities [data-action=settings]').click();}
+module.exports={click,root};

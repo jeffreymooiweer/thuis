@@ -1,0 +1,15 @@
+/* Bound transparent title logos independently of posters and app/platform icons. */
+.title-logo{display:none;max-width:100%;object-fit:contain;object-position:left center;filter:drop-shadow(0 .12vw .3vw #0007)}
+.title-logo-ready .title-logo{display:block}
+.title-logo-ready .title-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero h1.title-artwork{position:relative;display:flex;align-items:center;width:36vw;height:6.3vw;overflow:visible}
+.hero .title-logo{width:100%;height:6.3vw}
+.hero h1.title-artwork:not(.title-logo-ready) .title-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.details-modal h2.title-artwork{position:relative;display:flex;align-items:center;max-width:35vw;min-height:5vw}
+.details-modal .title-logo{max-width:35vw;max-height:9vw;width:auto;height:auto}
+.has-children h2.title-artwork{min-height:4vw}
+.has-children .title-logo{max-width:30vw;max-height:6.5vw}
+@media(max-aspect-ratio:4/3){
+ .hero h1.title-artwork{width:56vw;height:10vw}.hero .title-logo{height:10vw}
+ .details-modal h2.title-artwork{max-width:55vw}.details-modal .title-logo{max-width:55vw;max-height:15vw}
+}

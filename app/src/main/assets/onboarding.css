@@ -1,0 +1,34 @@
+/* Guided TV setup. Keep its primary controls visible while secondary options scroll. */
+.modal.setup-modal{align-self:center;margin:auto;width:88vw;height:86vh;max-height:86vh;padding:0;display:grid;grid-template-columns:25% 75%;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;border-radius:1.2vw;background:#141619;border:1px solid #ffffff20;box-shadow:0 1.5vw 5vw #0009}
+.wizard-rail{grid-row:1 / 3;padding:2.7vw 2vw;background:linear-gradient(160deg,#222629,#191c1f);display:flex;flex-direction:column;min-width:0;border-inline-end:1px solid #ffffff09}
+.wizard-brand{font-size:3.15vw;line-height:1;font-weight:750;letter-spacing:-.14vw;overflow-wrap:anywhere}.wizard-brand i{font-style:normal;color:var(--gold)}
+.setup-modal .wizard-tagline{font-size:1.05vw;line-height:1.45;color:#a5a9ae;margin:1vw 0 2vw}
+.wizard-steps{list-style:none;margin:0;padding:0;display:grid;gap:.35vw}.wizard-steps li{display:flex;align-items:center;gap:.85vw;min-height:2.7vw;padding:.45vw .3vw;color:#8d939b;font-size:1.05vw;line-height:1.3}
+.wizard-step-number{display:flex;align-items:center;justify-content:center;border:1px solid #ffffff22;border-radius:50%;width:1.6vw;height:1.6vw;flex-shrink:0;font-size:.85vw}
+.wizard-steps .current{color:#fff;font-weight:650}.wizard-steps .current .wizard-step-number{color:#141619;background:var(--gold);border-color:var(--gold)}.wizard-steps .visited{color:#b1b5bb}
+.setup-modal .wizard-rail-note{margin:auto 0 0;padding-top:1.8vw;font-size:.88vw;line-height:1.45;color:#959ba2}
+.wizard-body{overflow:auto;padding:2.5vw 3vw 1.6vw;min-height:0;scrollbar-width:thin;scrollbar-color:#44484e transparent}
+.wizard-kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.13vw;font-size:.8vw;font-weight:600;margin-bottom:1vw}
+.setup-modal h2{font-size:2.65vw;line-height:1.1;letter-spacing:-.07vw;margin:0 0 1.05vw;max-width:100%;overflow-wrap:anywhere}
+.setup-modal .wizard-heading p{font-size:1.12vw;line-height:1.55;margin:0 0 1.6vw;max-width:45vw;color:#aeb4bc}
+.wizard-options{display:flex;flex-direction:column;gap:.45vw}
+.wizard-options .setting{border:1px solid #ffffff0b;background:#1d2024;border-radius:.65vw;padding:1vw 1.2vw;min-height:4.1vw;font-size:1.2vw;flex-shrink:0;transition:background 160ms,border-color 160ms}
+.wizard-options .setting small{font-size:.95vw;line-height:1.4;color:#adb2bb;margin-top:.3vw;max-width:40vw}
+.wizard-options .setting .setting-value{color:var(--gold);font-size:1vw}.wizard-options .setting:focus{border-color:var(--gold);background:#2a2c2e;text-shadow:none}.wizard-options .setting:focus::before{display:none}
+.setup-modal .wizard-note{color:#9ca3ac;font-size:.94vw;line-height:1.5;margin:1.15vw 0 .1vw;padding-inline-start:.8vw;border-inline-start:2px solid #55514a}
+.wizard-footer{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:1vw;border-top:1px solid #ffffff10;padding:1.25vw 3vw;background:#141619}
+.wizard-navigation{display:flex;align-items:center;gap:1.3vw}.setup-modal .wizard-footer .pill{font-size:1.1vw;min-height:3vw;padding:.8vw 1.1vw;margin:0;border-radius:.45vw}
+.setup-modal .wizard-footer .primary{background:var(--gold);color:#171819;min-width:9vw;text-align:center;font-weight:650}.setup-modal .wizard-footer .primary:focus{outline:2px solid #fff;outline-offset:4px;text-shadow:none;box-shadow:0 0 1vw #e9c97220}
+.setup-modal .wizard-later{color:#a6adb6}.setup-modal .wizard-later:focus{color:#fff}
+.wizard-welcome{position:relative;padding:1.4vw 1.4vw 1.4vw 13.5vw;margin-top:1vw;min-height:9vw;background:linear-gradient(115deg,#292a28,#1b2024);border-radius:.8vw;display:flex;flex-direction:column;justify-content:center}
+.wizard-welcome h3{font-size:1.4vw;line-height:1.3;margin:0 0 .6vw}.setup-modal .wizard-welcome p{font-size:1.05vw;line-height:1.5;color:#adb4bd;margin:0;max-width:30vw}
+.wizard-tv{position:absolute;left:1.7vw;top:1.9vw;width:9.3vw;height:5.8vw;padding:.65vw;background:#101215;border:2px solid #71777c;border-radius:.35vw;box-shadow:0 .4vw 1.1vw #0006;display:flex;flex-direction:column;gap:.3vw;transform:rotate(-3deg)}
+.wizard-tv:after{content:'';position:absolute;width:4vw;height:.15vw;background:#7e8289;bottom:-.7vw;left:2.5vw}.wizard-tv i{display:block;border-radius:.15vw}.wizard-tv-hero{height:2.8vw;background:linear-gradient(130deg,#d6b96c,#525541 45%,#1c333b)}.wizard-tv-row{height:.8vw;background:repeating-linear-gradient(90deg,#4d5c6c 0,#4d5c6c 20%,transparent 21%,transparent 25%)}.wizard-tv-row.short{width:73%;opacity:.55}
+.wizard-flow{display:flex;gap:.65vw;flex-wrap:wrap;margin-top:1.4vw;counter-reset:step}.wizard-flow span{flex:1;min-width:8vw;background:#22262b;border-radius:.6vw;padding:.9vw;font-size:.96vw;color:#c6cbd1}.wizard-flow span:before{counter-increment:step;content:counter(step) '  ';color:var(--gold);font-weight:650}
+.wizard-summary{margin:1vw 0 1.4vw;color:#e5e9ee;padding:1vw 1.2vw;border-radius:.6vw;background:#233027;border:1px solid #54695966}.wizard-summary strong{font-size:1.25vw}.setup-modal .wizard-summary p{font-size:1vw;margin:.4vw 0 0;color:#b8c6ba}
+.wizard-remote{display:flex;gap:1.4vw;margin-top:1.7vw}.wizard-remote div{display:flex;align-items:center;gap:.65vw;flex:1}.wizard-remote b{font-size:1vw;color:var(--gold);border:1px solid #ffffff35;border-radius:.35vw;padding:.5vw;flex-shrink:0}.wizard-remote span{font-size:.94vw;line-height:1.4;color:#b5bcc5}
+.wizard-desktop-steps{padding-inline-start:1.5vw;color:#c3c9d2;font-size:1.15vw;line-height:1.6}.wizard-desktop-steps li{padding:.5vw 0}
+html[dir=rtl] .wizard-tv{left:auto;right:1.7vw;transform:rotate(3deg)}html[dir=rtl] .wizard-welcome{padding:1.4vw 13.5vw 1.4vw 1.4vw}
+@media(prefers-reduced-motion:no-preference){.wizard-tv{animation:wizard-screen-in 450ms var(--motion-ease)}@keyframes wizard-screen-in{from{opacity:0;transform:translateY(.6vw) rotate(-3deg)}to{opacity:1;transform:translateY(0) rotate(-3deg)}}}
+.motion-off .wizard-tv,.low-memory .wizard-tv{animation:none}
+@media(max-aspect-ratio:4/3){.modal.setup-modal{width:94vw;height:92vh;max-height:92vh;grid-template-columns:26% 74%}.wizard-rail{padding:3vw 1.5vw}.wizard-steps li{font-size:1.35vw;min-height:4vw}.wizard-step-number{width:2vw;height:2vw;font-size:1.1vw}.setup-modal .wizard-heading p,.wizard-options .setting small,.setup-modal .wizard-note{font-size:1.5vw}.wizard-options .setting{font-size:1.7vw;min-height:6vw}.setup-modal .wizard-footer .pill{font-size:1.45vw}.wizard-options .setting .setting-value{font-size:1.3vw}.wizard-welcome{min-height:13vw}.setup-modal .wizard-welcome p{font-size:1.45vw}.wizard-welcome h3{font-size:1.8vw}.wizard-remote span,.setup-modal .wizard-summary p{font-size:1.35vw}}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <title>Thuis — jouw tv, jouw verhalen</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plex-inspired.css">
+  <link rel="stylesheet" href="browse.css">
+  <link rel="stylesheet" href="title-art.css">
+  <link rel="stylesheet" href="home-cinema.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="i18n.css">
+  <link rel="stylesheet" href="onboarding.css">
+  <link rel="stylesheet" href="webview-compat.css">
+<script src="i18n/languages.js" defer></script><script src="i18n/runtime.js" defer></script><script src="i18n/bootstrap.js" defer></script></head>
+<body>
+  <div id="screen">
+    <div class="backdrop" id="backdropA"></div><div class="backdrop" id="backdropB"></div>
+    <div class="backdrop-shade"></div>
+    <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
+    <aside class="side-nav" id="sideNav" aria-label="Hoofdnavigatie">
+      <div class="rail-brand wordmark" data-brand="wordmark" aria-hidden="true"><span data-brand-text>thuis</span><span class="brand-dot">.</span></div>
+      <nav class="navigation" data-zone="nav">
+        <button class="nav-icon focusable" data-action="search" id="navSearch" aria-label="Zoeken"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="nav-label">Zoeken</span></button>
+        <button class="nav-item selected focusable" data-action="home" id="navHome" aria-label="Start" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg><span class="nav-label">Start</span></button>
+        <button class="nav-item focusable" data-action="apps" id="navApps" aria-label="Apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="nav-label">Apps</span></button>
+        <button class="nav-item focusable" data-action="store" id="navStore" aria-label="App store"><svg viewBox="0 0 24 24"><path d="M4 8h16l1 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg><span class="nav-label">App store</span></button>
+        <button class="nav-item focusable" data-action="library" id="navLibrary" aria-label="Bibliotheek"><svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16m5-15 5-1 3 15-5 1z"/></svg><span class="nav-label">Bibliotheek</span></button>
+        <button class="nav-item focusable" data-action="watchlist" id="navWatchlist" aria-label="Mijn kijklijst"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="nav-label">Mijn kijklijst</span></button>
+        <button class="nav-item focusable" data-action="live" id="navLive" aria-label="Live tv"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="m8 2 4 4 4-4"/></svg><span class="nav-label">Live tv</span></button>
+      </nav>
+      <div id="railLibraries" class="rail-libraries" data-zone="railLibraries"></div>
+      <div class="utilities" data-zone="nav">
+        <button class="nav-icon focusable" data-action="inputs" aria-label="Ingangen"><svg viewBox="0 0 24 24"><path d="M5 5h15v14H5M2 12h12m-4-4 4 4-4 4"/></svg><span class="nav-label">Ingangen</span></button>
+        <button class="nav-icon focusable" data-action="settings" aria-label="Instellingen"><svg viewBox="0 0 24 24"><path d="m9 3 6 0 .7 3 2.6 1.5 3-.9 3 5.2-2.2 2.1v3L24 19l-3 5.2-3-.9-2.6 1.5-.7 3H9l-.7-3L5.7 23.3l-3 .9-3-5.2L2 16.9v-3L-.3 11.8l3-5.2 3 .9L8.3 6z" transform="translate(3 0) scale(.73)"/><circle cx="12" cy="11.3" r="3.2"/></svg><span class="nav-label">Instellingen</span></button>
+      </div>
+    </aside>
+    <header class="topbar">
+      <span class="view-label" id="viewLabel">Start</span>
+      <div class="clock-brand"><time id="clock">20:35</time><span class="divider"></span><span class="wordmark" data-brand="wordmark"><span data-brand-text>thuis</span><span class="brand-dot">.</span></span></div>
+    </header>
+    <main id="storeView" class="store-view" hidden tabindex="-1"></main>
+    <main id="homeView" tabindex="-1">
+      <section class="hero" aria-label="Uit je eigen bibliotheken">
+        <div class="hero-copy" id="heroCopy">
+          <div class="eyebrow"><img class="plex-word" src="art/plex-logo.svg" alt="Plex"><span id="heroProvider" class="source-label"></span><span class="eyebrow-divider"></span><span id="heroLabel">Je eigen bibliotheek</span></div>
+          <h1 id="heroTitle">Maak ruimte voor<br>jouw verhalen.</h1>
+          <div class="hero-meta" id="heroMeta">Films, series en Verder kijken. Op jouw manier.</div>
+          <p class="hero-summary" id="heroSummary">Koppel Plex en maak van dit startscherm je eigen filmavond.</p>
+          <div class="hero-actions" data-zone="hero" data-nav-band="heroActions">
+            <button class="pill primary focusable" id="heroOpen" data-action="heroOpen"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg><span>Plex koppelen</span></button>
+            <button class="pill secondary focusable" id="heroDetails" data-action="heroDetails">Meer informatie</button>
+          </div>
+        </div>
+        <div class="slider-controls" data-zone="slides" data-nav-band="heroActions"><button class="round-arrow focusable" data-action="prev" aria-label="Vorige titel">‹</button><div id="slideDots" class="slide-dots"></div><button class="round-arrow focusable" data-action="next" aria-label="Volgende titel">›</button></div>
+        <div class="hero-preview-status" id="heroPreviewStatus" role="status" hidden></div>
+      </section>
+      <div class="home-rows" id="homeRows">
+        <section class="shelf app-shelf" id="appShelf"><div class="section-heading"><h2>Je apps</h2><button class="text-button focusable" data-action="apps" data-zone="appHeading">Alles bekijken <span>›</span></button></div><div class="app-row" id="appRow" data-zone="apps"></div></section>
+        <div id="contentShelves">
+        <section class="shelf" id="continueShelf"><div class="section-heading"><h2>Verder kijken</h2><span>Waar je gebleven was</span></div><div class="media-row" id="continueRow" data-zone="continue"></div></section>
+        <section class="shelf" id="recentShelf"><div class="section-heading"><h2>Recent toegevoegd</h2><span>Uit je eigen collectie</span></div><div class="media-row" id="recentRow" data-zone="recent"></div></section>
+        <div id="recommendationRows"></div>
+        </div>
+        <div class="connection-note" id="connectionNote" hidden></div>
+      </div>
+    </main>
+    <main class="apps-view" id="appsView" hidden><div class="page-title"><div class="eyebrow">Alles binnen handbereik</div><h1>Je apps</h1><p>Al je tv-apps bij elkaar, ook de apps die je op Start hebt verborgen.</p><button class="text-button focusable" data-action="appOptions">Apps aanpassen</button></div><div class="app-grid" id="appGrid" data-zone="appGrid"></div></main>
+    <main class="library-view" id="libraryView" hidden><div class="page-title"><div class="eyebrow"><span id="serverLabel">Je bibliotheek</span></div><h1>Bibliotheek</h1><p>Recent toegevoegd en Verder kijken uit je gekoppelde diensten.</p></div><div id="libraryToolbar" class="library-toolbar" data-zone="libraryFilters"><div class="library-filters" aria-label="Titels filteren"><button class="text-button focusable selected" data-action="libraryFilter" data-filter="all" aria-pressed="true">Alles</button><button class="text-button focusable" data-action="libraryFilter" data-filter="movies" aria-pressed="false">Films</button><button class="text-button focusable" data-action="libraryFilter" data-filter="series" aria-pressed="false">Series</button></div><span id="libraryCount"></span></div><div class="library-grid" id="libraryGrid" data-zone="libraryGrid"></div></main>
+    <main class="search-view" id="searchView" hidden></main>
+    <main class="live-view" id="liveView" hidden></main>
+    <main class="watchlist-view catalog-scroll" id="watchlistView" hidden></main>
+    <div class="preview-label" id="previewLabel" hidden>Voorbeeldbibliotheek · Blender Open Movies</div>
+    <div class="modal-scrim" id="modalScrim" hidden><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"></section></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="move-hint" id="moveHint" hidden>← → Verplaatsen · OK Opslaan · Terug Annuleren</div>
+    <div class="startup" id="startup" aria-hidden="true" hidden>
+      <div class="startup-aura"></div>
+      <div class="startup-lockup">
+        <div class="startup-wordmark"><span class="startup-letters"><span>t</span><span>h</span><span>u</span><span>i</span><span>s</span></span><span class="startup-dot"><i class="startup-dot-core"></i></span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

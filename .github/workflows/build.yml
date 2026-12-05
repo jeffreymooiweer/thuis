@@ -1,0 +1,46 @@
+name: Check Thuis
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+      - name: Install Android and test dependencies
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+          curl -fsSL -o "$RUNNER_TEMP/json.jar" https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum --check
+      - name: Test the launcher and desktop installer
+        env:
+          THUIS_JSON_JAR: ${{ runner.temp }}/json.jar
+        run: |
+          python3 tools/check-locales.py
+          node --test desktop/tests/*.test.cjs tests/core.test.cjs tests/config.test.cjs tests/guide.test.cjs tests/sports.test.cjs tests/search-model.test.cjs tests/live-text.test.cjs
+          python3 tests/run-java.py
+          python3 tests/startup-audio.test.py
+          ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: Test the interface and remote navigation
+        run: |
+          (cd desktop && pnpm exec playwright install --with-deps chromium)
+          python3 tests/run-browser.py

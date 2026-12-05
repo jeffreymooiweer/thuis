@@ -1,0 +1,23 @@
+/* UI copy is translated at its source; provider data and protocol values are unchanged. */
+var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,...values) : key.replace(/\{(\d+)\}/g,(_,i)=>String(values[+i]??""));
+/* Shared guide identity, filtering and paging; never contains stream URLs. */
+(function(root){
+'use strict';
+const channelIds=c=>[c.id,...(c.aliases||[])];
+const has=(set,c)=>channelIds(c).some(id=>set.has(id));
+const own=id=>/^(src_|tuner_)[a-f0-9]{32}$/.test(id||'');
+function merge(pages){const channels=[],programs=[],warnings=[],notices=[],more=[];let start=0,end=0;
+ for(const [sourceId,data]of Object.entries(pages)){if(data.error){warnings.push(data.sourceName||sourceId);continue;}if(data.warning)notices.push((data.sourceName?data.sourceName+': ':'')+(root.ThuisLiveText?.message?.(data.warning)||data.warning));start=start||data.start;end=end||data.end;const ids=new Map();for(const c of data.channels||[]){const id=own(sourceId)?c.id:sourceId+':'+c.id;ids.set(c.id,id);channels.push({...c,id,nativeId:c.id,sourceId,sourceName:data.sourceName||sourceId});}for(const p of data.programs||[])if(ids.has(p.channel))programs.push({...p,id:sourceId+':'+p.id,channel:ids.get(p.channel)});if(data.next>=0)more.push({sourceId,offset:data.next,name:data.sourceName||sourceId,total:data.total});}
+ return {channels,programs,start,end,more,warning:[warnings.length?tr("Niet-beschikbare bronnen: {0}", warnings.join(', ')):'',...new Set(notices)].filter(Boolean).join(' · ')};
+}
+function page(data,config={},q={}){const hidden=new Set(config.hiddenChannels||[]),favorites=new Set(config.favorites||[]),order=new Map((config.channelOrder||[]).map((id,i)=>[id,i]));const term=String(q.query||'').trim().toLocaleLowerCase('en');const groups=[...new Set((data.channels||[]).flatMap(c=>c.groups?.length?c.groups:[c.group]).filter(Boolean))].sort();
+ let channels=(data.channels||[]).filter(c=>!has(hidden,c)&&(!q.favoritesOnly||has(favorites,c))&&(!q.group||(c.groups?.length?c.groups:[c.group]).includes(q.group))&&(!term||[c.title,c.number,c.group,c.sourceName,...(data.programs||[]).filter(p=>p.channel===c.id).map(p=>p.title)].join(' ').toLocaleLowerCase('en').includes(term)));
+ channels.sort((a,b)=>Math.min(...channelIds(a).map(id=>order.get(id)??1e6))-Math.min(...channelIds(b).map(id=>order.get(id)??1e6)));const total=channels.length,offset=Math.max(0,Math.min(Number(q.offset)||0,Math.max(0,Math.floor((total-1)/8)*8)));channels=channels.slice(offset,offset+8);const ids=new Set(channels.map(c=>c.id));return {...data,channels,programs:(data.programs||[]).filter(p=>ids.has(p.channel)),groups,total,offset,next:offset+8<total?offset+8:-1};
+}
+// A full lightweight channel index; only visible programmes and DOM rows are loaded.
+function append(prior={},data={}){const channels=new Map((prior.channels||[]).map(c=>[c.id,c]));for(const id of data.removedChannels||[])channels.delete(id);for(const c of data.channels||[])channels.set(c.id,{...channels.get(c.id),...c});const programs=new Map((prior.programs||[]).map(p=>[p.id,p]));for(const p of data.programs||[])programs.set(p.id,p);const order=data.channelOrder||prior.channelOrder,rank=new Map((order||[]).map((id,i)=>[id,i])),list=[...channels.values()];if(order)list.sort((a,b)=>(rank.get(a.id)??1e9)-(rank.get(b.id)??1e9));return {...prior,...data,channels:list,programs:[...programs.values()].filter(p=>channels.has(p.channel))};}
+function select(data,config={},q={}){const hidden=new Set(config.hiddenChannels||[]),favorites=new Set(config.favorites||[]),order=new Map((config.channelOrder||[]).map((id,i)=>[id,i])),byChannel=new Map();for(const p of data.programs||[]){if(!byChannel.has(p.channel))byChannel.set(p.channel,[]);byChannel.get(p.channel).push(p);}const term=String(q.query||'').trim().toLocaleLowerCase(),groups=new Set();for(const c of data.channels||[])for(const g of c.groups?.length?c.groups:[c.group])if(g)groups.add(g);
+ const channels=(data.channels||[]).filter(c=>!has(hidden,c)&&(!q.favoritesOnly||has(favorites,c))&&(!q.group||(c.groups?.length?c.groups:[c.group]).includes(q.group))&&(!term||[c.title,c.number,c.group,...(c.groups||[]),c.sourceName,...(byChannel.get(c.id)||[]).map(p=>p.title+' '+(p.summary||''))].join(' ').toLocaleLowerCase().includes(term)));
+ const rank=c=>Math.min(...channelIds(c).map(id=>order.get(id)??1e6));channels.sort((a,b)=>rank(a)-rank(b));return {...data,channels,groups:[...groups].sort(),byChannel,total:channels.length,offset:0,next:-1};}
+const api={merge,page,append,select,own,has,channelIds};if(typeof module!=='undefined')module.exports=api;else root.ThuisGuide=api;
+})(typeof window!=='undefined'?window:globalThis);

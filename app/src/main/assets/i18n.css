@@ -1,0 +1,39 @@
+/* Locale layout: content keeps its own title, artwork and reading direction. */
+html:not(.i18n-ready) body{visibility:hidden}
+.startup-wordmark{font-size:var(--intro-size,12vw);max-width:90vw}
+.startup-letters{padding:0 .45vw .6vw;overflow:visible}
+.startup-letters.joined-script{display:block;letter-spacing:normal}
+html:lang(ar) .startup-wordmark,html:lang(fa) .startup-wordmark,html:lang(he) .startup-wordmark,html:lang(hi) .startup-wordmark,html:lang(bn) .startup-wordmark,html:lang(ta) .startup-wordmark,html:lang(th) .startup-wordmark{letter-spacing:normal;line-height:1.6}
+.startup-dot{margin-inline-start:.8vw;margin-inline-end:0}
+.provider-logo,.plex-logo,.brand-logo,.pin-code,.link-address{direction:ltr;unicode-bidi:isolate}
+#tvKeyboard,.guide-timecells,.guide-programmes{direction:ltr}
+input[type=url],input[type=password],input[inputmode=numeric],.service-url{direction:ltr;unicode-bidi:plaintext}
+input[type=search],.hero-title,.card-title,.detail-title,.detail-summary,.app-label{unicode-bidi:plaintext}
+.setting,.media-card,.side-nav .nav-icon,.side-nav .nav-item,.rail-library,.catalog-card,.guide-row,.choice-option{text-align:start}
+.modal h2,.section-heading h2,.pill,.text-button,.modal p,.setting small{overflow-wrap:anywhere}
+.modal h2{line-height:1.25}
+.language-list .setting{min-height:4.1vw}
+.language-list .setting span{unicode-bidi:isolate}
+html[dir=rtl] .clock-brand{margin-left:0;margin-right:auto}
+html[dir=rtl] .side-nav{left:auto;right:1.25vw}
+html[dir=rtl] .side-nav .selected::before,html[dir=rtl] .setting:focus::before{left:auto;right:0}
+html[dir=rtl] .rail-brand{padding-left:0;padding-right:.65vw}
+html[dir=rtl] .slider-controls,html[dir=rtl] .hero-preview-status{right:auto;left:var(--edge)}
+html[dir=rtl] .slider-controls{direction:ltr}
+html[dir=rtl] #libraryCount{margin-left:0;margin-right:auto}
+html[dir=rtl] .provider-badge{left:auto;right:.65vw}
+html[dir=rtl] .detail-summary{border-left:0;border-right:.12vw solid transparent;padding-left:0;padding-right:.6vw;margin-left:0!important;margin-right:-.72vw!important}
+html[dir=rtl] .detail-summary:focus{border-right-color:#fff}
+html[dir=rtl] .backdrop-shade{background:linear-gradient(270deg,#0d0f11f2 0%,#0d0f11a0 38%,#0d0f1120 70%),linear-gradient(0deg,#0d0f11 0%,#0d0f1100 80%)}
+html[dir=rtl] .nav-scrim{background:linear-gradient(270deg,#08090b 0%,#08090be0 22%,#08090b00 60%)}
+html[dir=rtl] .details-modal .detail-shade{background:linear-gradient(270deg,#101215f2,#101215c0 55%,#10121540)}
+html[dir=rtl] .hero-preview-shade{background:linear-gradient(270deg,#080b10e8 0%,#080b1070 44%,transparent 75%),linear-gradient(0deg,#0a0d12,transparent 45%)}
+html[dir=rtl] .setting-value{unicode-bidi:plaintext}
+.system-keyboard{margin-top:.9vw;max-width:100%;text-align:start}
+.demo-icon{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] .setting-chevron{transform:scaleX(-1);display:inline-block}
+
+/* Keep localized wordmarks shaped and the dot at the reading-direction end. */
+[data-brand="wordmark"]{display:inline-flex;align-items:baseline;white-space:nowrap;unicode-bidi:isolate;direction:inherit;max-width:100%}
+[data-brand="wordmark"][dir="rtl"]{direction:rtl}
+[data-brand="wordmark"].joined-script{letter-spacing:normal;line-height:1.6}

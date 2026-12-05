@@ -1,0 +1,43 @@
+# Thuis
+
+Thuis is a personal home screen for your TV. It brings your apps, films and live channels together in a layout you can use with a remote. You can also use it just for your apps.
+
+**Development preview.** The TV app runs on Android TV and Google TV starting with Android 8. The desktop installer is for Windows, macOS and Linux. Samsung TVs running Tizen and LG TVs running webOS are planned for the future.
+
+## Put Thuis on your TV
+
+1. Open **Downloads** and choose the file for your computer from the table below. Open the downloaded installer. [Downloads and release notes](https://github.com/jeffreymooiweer/thuis/releases)
+2. Open **Thuis Installer**. Choose **Prepare your TV** and follow the pictures to turn on debugging. This lets your computer install the app. Connect the computer and TV to the same home network, or use a supported USB connection.
+3. Select your TV in the installer. Approve the connection on the TV if Android asks. Choose **Install**, then **Open on TV**.
+4. Try Thuis with your remote. When you are ready, choose **Make Thuis the home screen** in the desktop app. The installer also has a **Restore** option.
+
+| Your computer | File to choose under Assets |
+| --- | --- |
+| Windows 10 or 11, 64-bit Intel or AMD | `Windows-x64.exe` |
+| Mac with an Apple M-series chip | `macOS-Apple-Silicon.dmg` |
+| Mac with an Intel processor | `macOS-Intel.dmg` |
+| Ubuntu, Debian, Mint or Zorin | `Linux-x64.deb` or `Linux-arm64.deb`, matching the computer |
+| Other desktop Linux distributions | The `.AppImage` for your computer. Allow it to run as a program and open it. |
+
+The full file names start with **Thuis-Installer** and include the version. If your installer asks for Android Platform Tools, use its download button, unzip Google's download and select **adb** (Windows calls it **adb.exe**). On Ubuntu, Debian and Zorin the package manager can install ADB with the desktop app. If you already install Android apps yourself, the **Thuis-….apk** file goes directly on the TV.
+
+## Update the TV app
+
+Thuis checks GitHub when you use the launcher, including published development previews. When a newer version is ready, a small message appears at the bottom of the screen. Select **View update**, then **Install update**. Android asks you to confirm. Your apps, settings and connected services stay in place.
+
+You can also open **Settings → Launcher updates → Check now**. If Android asks for permission, allow this app to install updates and return to Thuis. Choosing **Later** hides the reminder for that version. You can still install it from Settings. For an older installation that predates the update feature, use **Update** in the desktop installer once.
+
+## What you can use today
+
+- Pin and rearrange apps with the remote.
+- Browse your own Plex, Emby or Jellyfin libraries, with artwork and optional previews.
+- Watch live TV from a compatible tuner or your own IPTV source. Guide information comes from your source or from your TV when the manufacturer makes it available.
+- Use the memory-saving option on older TVs. Open **Settings → Motion and sound** to change animations, previews and intro sound.
+
+TV channels, subscriptions and media libraries are supplied by you. Support for the Home button, built-in tuner and recording varies by TV model.
+
+## Help and development
+
+If something fails, include your TV model, Android version, Thuis version and what happened. [Report a problem](https://github.com/jeffreymooiweer/thuis/issues)
+
+For development, tests, release signing and desktop packaging, read the [contributor guide](CONTRIBUTING.md). Third-party media and software are credited in the [notices](THIRD_PARTY_NOTICES.md).
