@@ -48,6 +48,13 @@ const { chromium } = require('../desktop/node_modules/playwright');
     await detail.close();
 
     const settings=await scene('settings');
+    await settings.locator('#modal [data-action=helpSettings]').click();
+    const updates=settings.locator('#modal [data-action=launcherUpdates]');
+    await updates.focus();
+    await settings.keyboard.press('Enter');
+    await settings.waitForFunction(()=>calls.some(c=>c.name==='launcherUpdates'));
+    assert(await updates.isVisible());
+    await settings.keyboard.press('Escape');
     await settings.locator('#modal [data-action=services]').click();
     assert.equal(await settings.evaluate(()=>calls.some(c=>c.name==='nativeHome')),false);
     await settings.keyboard.press('Escape');
