@@ -1,17 +1,29 @@
 package nl.thuis.launcher;
 
 import static org.junit.Assert.*;
+import android.app.Activity;
+import android.content.SharedPreferences;
 import android.content.pm.Signature;
+import android.os.Looper;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URL;
+import java.time.Duration;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -58,5 +70,52 @@ public class LauncherUpdatesTest {
         assertTrue(LauncherUpdates.sameSigner(new Signature[]{github},new Signature[]{github}));
         assertFalse(LauncherUpdates.sameSigner(new Signature[]{github},new Signature[]{other}));
         assertFalse(LauncherUpdates.sameSigner(new Signature[0],new Signature[0]));
+    }
+
+    @Test @LooperMode(LooperMode.Mode.PAUSED)
+    public void reminderPreservesFocusAndLaterOnlyDismissesThatVersion() {
+        ActivityController<Activity> screen = Robolectric.buildActivity(Activity.class).setup();
+        Activity activity = screen.get();
+        FrameLayout root = new FrameLayout(activity);
+        Button tile = new Button(activity);
+        tile.setFocusableInTouchMode(true);
+        root.addView(tile);
+        activity.setContentView(root);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(tile.requestFocus());
+        assertSame(tile, root.findFocus());
+        SharedPreferences saved = activity.getSharedPreferences("launcher-updates", 0);
+        saved.edit().putString("version", "0.7.0-dev41").putString("sha", HASH).putInt("bytes", 3)
+            .putLong("next", System.currentTimeMillis() + LauncherUpdates.INTERVAL).commit();
+        LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev40");
+        try {
+            updates.resume();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+            LinearLayout banner = (LinearLayout)root.getChildAt(1);
+            assertNotNull(banner);
+            assertTrue(((TextView)banner.getChildAt(0)).getText().toString().contains("0.7.0-dev41"));
+            assertSame(tile, root.findFocus());
+            assertTrue(banner.getChildAt(1).isFocusable());
+            assertTrue(banner.getChildAt(2).performClick());
+            assertEquals(1, root.getChildCount());
+            updates.close();
+
+            updates = new LauncherUpdates(activity, root, "0.7.0-dev40");
+            updates.resume();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+            assertEquals(1, root.getChildCount());
+            updates.close();
+
+            saved.edit().putString("version", "0.7.0-dev42").commit();
+            updates = new LauncherUpdates(activity, root, "0.7.0-dev40");
+            updates.resume();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+            assertEquals(2, root.getChildCount());
+            assertTrue(((TextView)((LinearLayout)root.getChildAt(1)).getChildAt(0))
+                .getText().toString().contains("0.7.0-dev42"));
+        } finally {
+            updates.close();
+            screen.pause().stop().destroy();
+        }
     }
 }
