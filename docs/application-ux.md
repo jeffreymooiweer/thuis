@@ -1,5 +1,7 @@
 # Application experience
 
+The dev44 review covers the Android TV launcher, digital guides and the desktop installer. [Latest UX findings and local tests](ux-review-dev44.md)
+
 Version 0.7.0-dev15 applies the task-oriented Live TV approach to the rest of Thuis. The TV interface is Dutch; this document describes the routes in English. Existing connections, app order, hidden Home apps, selected libraries and privacy preferences are retained.
 
 ## Findings and resulting structure

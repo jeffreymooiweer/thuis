@@ -26,7 +26,7 @@ files=[]
 for folder in ['app/src','desktop/src','desktop/tests','desktop/resources','.github/workflows','docs','data','i18n','tools/lab','tests/fixtures']:
  files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and not (folder=='tools/lab' and 'media' in p.relative_to(ROOT/folder).parts))
 files.extend((ROOT/'tests').glob('*Test.java'))
-browsers=['navigation','store','onboarding','native-handoff','i18n','usability','dutch-ui','setup','browse','discovery','xtream','lineups','variants','live-tv','live-ux','home-cinema','preview-fade','intro-local','single-layout','visual-polish','title-logos','requests','combined-guide','continuous-guide']
+browsers=['navigation','store','onboarding','native-handoff','i18n','usability','dutch-ui','setup','browse','discovery','xtream','lineups','variants','live-tv','live-ux','home-cinema','preview-fade','intro-local','single-layout','visual-polish','title-logos','requests','combined-guide','continuous-guide','tuner-guide','toggle-switches','home-tv','programme-metadata']
 files.extend(ROOT/'tests'/f'{name}.test.cjs' for name in browsers+['core','config','guide','sports','search-model','live-text'])
 for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md','CONTRIBUTING.md','SECURITY.md',
  'build.py','preview.py','prepare-release.py','tests/run-java.py','tests/settings-navigation.cjs','tests/run-browser.py','tests/startup-audio.test.py','tests/desktop-smoke.cjs','tests/desktop-i18n.cjs',

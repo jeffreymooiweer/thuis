@@ -47,7 +47,8 @@ async function freezeIntro(page,ms){
    }
    checks.push('Nine animation phases fit '+height+'p, without rings, stray lines or glow around the dot');await page.close();
   }
-  const page=await nativePage(browser);await page.clock.install();
+  const page=await nativePage(browser);await page.clock.install({time:new Date(2026,0,1,10)});
+  await page.clock.pauseAt(new Date(2026,0,1,10,1));
   await page.evaluate(()=>window.onNativeEvent('startup',{}));await page.clock.runFor(1990);
   assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.action==='playStartupSound').length),1);
   await page.keyboard.press('ArrowDown');await page.clock.runFor(2500);

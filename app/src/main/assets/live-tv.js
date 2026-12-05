@@ -7,7 +7,7 @@ window.ThuisLiveTv={create(ctx){
  let sources=[],serial=0,ready=false,changed=()=>{},xtream=null,categoryChoice=null,streamContext=null,openChoice=null,lineupContext=null,screenBack=null,connectionContext=null;const pending=new Map();
  const T=window.ThuisLiveText;
  function page(title,description,back){const m=modal(title,description);m.dataset.liveManager='true';m.lang=ThuisI18n.locale;screenBack=back||null;return m;}
- function returnFocus(render,selector){render();setTimeout(()=>document.querySelector('#modal '+selector)?.focus(),25);}
+ function returnFocus(render,selector){render();const target=document.querySelector('#modal '+selector);setTimeout(()=>{if(target?.isConnected&&!document.getElementById('modalScrim').hidden)target.focus();},25);}
  const labels={xtream:tr("IPTV-account"),iptv:tr("M3U-afspeellijst"),hdhomerun:'HDHomeRun',tvheadend:'TVHeadend',builtin:tr("Ingebouwde tv-ontvanger")};
  const countries=new Map();
  function country(category){if(category.countryCode)return{code:category.countryCode,name:T.country(category.countryCode,category.countryName)};const prefix=category.name.match(/^[^a-z]*([a-z]{2})\s*[|:/-]/i);if(!prefix)return null;const code=prefix[1].toUpperCase();if(['EU','UN','AS','AF'].includes(code))return null;if(!countries.has(code)){let name=code;try{name=new Intl.DisplayNames([globalThis.ThuisI18n?.locale||'nl'],{type:'region'}).of(code);}catch(e){}countries.set(code,name===code?null:{code,name});}return countries.get(code);}
@@ -88,7 +88,53 @@ window.ThuisLiveTv={create(ctx){
  function back(){if(openChoice){openChoice();return true;}if(!document.getElementById('modal')?.dataset.liveManager||!state.modal)return false;if(screenBack){const go=screenBack;screenBack=null;go();return true;}return false;}
  function selectedApps(){return config().apps===null?state.apps.filter(a=>/nlziet|ziggo|npo|kpn|tivimate|tv|plex|emby|jellyfin/i.test(a.name+' '+a.package)).map(a=>a.package):config().apps;}
  function apps(){const m=page(tr("Tv-apps kiezen"),tr("Deze apps kun je openen via Meer → Tv-apps."),()=>returnFocus(settings,'[data-action="live:apps"]'));const list=el('div','settings-list');m.append(list);for(const a of ThuisCore.orderApps(state.apps,setup.layout().apps))list.append(toggle(a.name,'',selectedApps().includes(a.package),'live:app',{id:a.package}));m.append(button(tr("Terug"),'liveSettings'));focusModal();}
- function source(id){const s=sources.find(s=>s.id===id);if(!s)return settings();const m=page(s.name,labels[s.type],()=>setup.returnFromLive?.(s.type)||returnFocus(settings,'[data-id="'+id+'"]'));m.append(toggle(tr("Tonen in de gids"),'',!config().hiddenSources.includes(id),'live:enable',{id}));if(['xtream','iptv'].includes(s.type))m.append(button(copy.lineup,'live:lineupSettings',{id},tr("Landen, volgorde en scheidingsregels")),button(tr("Dubbele zenders"),'live:variantSettings',{id},tr("Kwaliteitsvarianten bundelen en voorkeurskwaliteit instellen")));if(['xtream','iptv'].includes(s.type))m.append(button(tr('Connection and guide'),'live:connection',{id},tr('User-Agent, programme guide and time correction')));if(s.type==='xtream')m.append(button(tr("Beschikbare landen beheren"),'live:xtreamEdit',{id},tr("Kies welke landen in je zenderkeuze beschikbaar zijn")));if(s.type==='builtin'){if(s.needsPermission)m.append(button(tr("Toegang tot zenders toestaan"),'live:permission',{},tr("Laat Thuis de gedeelde zenders en gids van je tv lezen.")));m.append(button(tr("Tv-app openen"),'live:system',{id},tr("Gebruik de tv-app als direct kijken niet beschikbaar is.")));}else{m.append(el('p','setup-note',tr("Je inloggegevens blijven verborgen. Voeg de bron opnieuw toe om ze te wijzigen.")),button(tr("Bron verwijderen"),'live:removeConfirm',{id},tr("Verwijdert alleen de koppeling met Thuis.")));}m.append(button(tr("Terug"),'live:back'));focusModal();}
+ function source(id){const s=sources.find(s=>s.id===id);if(!s)return settings();const m=page(s.name,labels[s.type],()=>setup.returnFromLive?.(s.type)||returnFocus(settings,'[data-id="'+id+'"]'));m.append(toggle(tr("Tonen in de gids"),'',!config().hiddenSources.includes(id),'live:enable',{id}));if(['xtream','iptv'].includes(s.type))m.append(button(copy.lineup,'live:lineupSettings',{id},tr("Landen, volgorde en scheidingsregels")),button(tr("Dubbele zenders"),'live:variantSettings',{id},tr("Kwaliteitsvarianten bundelen en voorkeurskwaliteit instellen")));if(['xtream','iptv'].includes(s.type))m.append(button(tr('Connection and guide'),'live:connection',{id},tr('User-Agent, programme guide and time correction')));if(s.type==='xtream')m.append(button(tr("Beschikbare landen beheren"),'live:xtreamEdit',{id},tr("Kies welke landen in je zenderkeuze beschikbaar zijn")));if(s.type==='builtin'){if(!s.needsPermission)m.append(button(tr('Programme guide'),'live:tunerGuide',{id},tr('Additional guide')));if(s.needsPermission)m.append(button(tr("Toegang tot zenders toestaan"),'live:permission',{},tr("Laat Thuis de gedeelde zenders en gids van je tv lezen.")));if(s.hasSystemGuide)m.append(button(tr('Open TV guide'),'live:systemGuide',{id}));m.append(button(tr("Tv-app openen"),'live:system',{id},tr("Gebruik de tv-app als direct kijken niet beschikbaar is.")));}else{m.append(el('p','setup-note',tr("Je inloggegevens blijven verborgen. Voeg de bron opnieuw toe om ze te wijzigen.")),button(tr("Bron verwijderen"),'live:removeConfirm',{id},tr("Verwijdert alleen de koppeling met Thuis.")));}m.append(button(tr("Terug"),'live:back'));focusModal();}
+ function tunerGuide(id,fromGuide=false){
+  const goBack=fromGuide?()=>closeModal(true):()=>returnFocus(()=>source(id),'[data-action="live:tunerGuide"]');
+  const m=page(tr('Programme guide'),tr('Digital TV supplies the guide when your TV shares it. A linked guide can fill gaps while you watch through the tuner.'),goBack);
+  const body=el('div','settings-list'),status=el('p','setup-note',tr('Laden…'));status.setAttribute('role','status');m.append(body,status,button(copy.back,'live:back'));focusModal();
+  function show(r){
+   if(!status.isConnected)return;
+   if(r.error){status.textContent=r.error;body.replaceChildren(button(tr('Opnieuw proberen'),'live:tunerGuide',{id,fromGuide:String(fromGuide)}));return;}
+   body.replaceChildren();const options=[['',tr('Digital TV only')],...(r.feeds||[]).map(s=>[s.id,s.name])];
+   const select=choice('tunerGuideFeed',tr('Additional guide'),options,r.feed||'',feed=>{
+    select.disabled=true;call('setTunerFeed',{id,feed},saved=>{if(!saved.error)changed('tunerGuide');if(!status.isConnected)return;if(saved.error){select.disabled=false;select.value=r.feed||'';show(r);status.textContent=saved.error;}else show(saved);});
+   });body.append(select);
+   status.textContent=options.length===1?tr('To fill gaps, connect an IPTV account or a playlist with an XMLTV guide in Live TV settings.') : '';
+   if(r.feed){const edit=button(tr('Match channels'),'live:tunerChannels',{id,feed:r.feed,fromGuide:String(fromGuide)},tr('Choose a guide station if its name differs from the digital channel.'));body.append(edit);}
+   select.focus({preventScroll:true});
+  }
+  call('tunerSettings',{id},show);
+ }
+ function tunerMatches(id,feed,fromGuide,channel=null,channelQuery='',channelOffset=0,returnId=''){
+  const goBack=channel?()=>tunerMatches(id,feed,fromGuide,null,channelQuery,channelOffset,channel.id):()=>tunerGuide(id,fromGuide);
+  const m=page(channel?channel.name:tr('Match channels'),channel?tr('Choose the station that carries the same programmes.'):tr('Choose a digital channel.'),goBack);
+  const input=el('input','search-input focusable'),list=el('div','settings-list'),status=el('p','setup-note'),more=button(tr('Meer laden'),''),previous=button(tr('Vorige'),''),backButton=button(copy.back,'live:back');
+  input.type='search';input.maxLength=120;input.placeholder=tr('Zoeken');input.setAttribute('aria-label',input.placeholder);input.value=channel?'':channelQuery;status.setAttribute('role','status');more.hidden=true;
+  m.append(input);
+  let revision=0,offset=0,next=-1,timer;
+  function assign(station,node){
+   node.disabled=true;call('setTunerStation',{id,feed,channel:channel.id,station},r=>{if(!r.error)changed('tunerGuide');if(!status.isConnected)return;if(r.error){node.disabled=false;status.textContent=r.error;node.focus();return;}goBack();});
+  }
+  if(channel){const reset=button(tr('Automatisch herkennen'),'');reset.onclick=()=>assign('',reset);m.append(reset);}
+  m.append(list,status,previous,more,backButton);
+  function load(start,focusRow=false){
+   const request=++revision;offset=start;next=-1;more.hidden=true;previous.hidden=start===0;list.replaceChildren();status.textContent=tr('Laden…');
+   call(channel?'tunerStations':'tunerChannels',{id,feed,query:input.value,offset},r=>{
+    if(request!==revision||!status.isConnected)return;
+    if(r.error){status.textContent=r.error;const retry=button(tr('Opnieuw proberen'),'');retry.onclick=()=>load(start,true);list.append(retry);if(focusRow)retry.focus();return;}
+    const rows=(channel?r.stations:r.channels)||[];
+    for(const entry of rows){const row=button(channel?entry.name:[entry.number,entry.name].filter(Boolean).join(' · '),'',{},channel?entry.id:entry.station||tr('No matching station'));
+     row.dataset.entryId=entry.id;row.onclick=()=>channel?assign(entry.id,row):tunerMatches(id,feed,fromGuide,entry,input.value,offset);list.append(row);}
+    status.textContent=rows.length?'':tr('Niets gevonden.');next=r.next??-1;more.hidden=next<0;
+    if(returnId||focusRow){const selected=[...list.children].find(n=>n.dataset.entryId===returnId);returnId='';(selected||list.querySelector('button')||input).focus();}
+   });
+  }
+  input.oninput=()=>{clearTimeout(timer);revision++;list.replaceChildren();more.hidden=true;status.textContent=tr('Laden…');previous.hidden=true;timer=setTimeout(()=>{if(input.isConnected)load(0);},200);};
+  more.onclick=()=>{if(next>=0)load(next,true);};
+  previous.onclick=()=>load(Math.max(0,offset-32),true);
+  load(channel?0:channelOffset);input.focus();
+ }
  function connectionSettings(id){connectionContext={id};const current=connectionContext,m=page(tr('Connection and guide'),tr('Settings for this source only. Your account and channel selection are kept.'),()=>source(id)),status=el('p','setup-note',tr("Laden…"));status.id='liveConnectionStatus';status.setAttribute('role','status');m.append(status);focusModal();
   call('connectionSettings',{id},r=>{if(connectionContext!==current||!status.isConnected)return;if(r.error){status.textContent=r.error;return;}current.settings=r;current.clearEpg=false;
    const form=el('div','service-form');function field(key,label,value,placeholder,type='text'){const l=el('label','',label),i=el('input','search-input focusable');i.id='live-setting-'+key;i.type=type;i.value=value??'';i.placeholder=placeholder||'';i.maxLength=key==='epg'?4096:512;i.autocomplete='off';i.spellcheck=false;l.append(i);return l;}
@@ -141,10 +187,13 @@ window.ThuisLiveTv={create(ctx){
    case'live:xtreamSave':{if(!xtream||xtream.saving||!xtream.selected.size)break;const current=xtream,status=document.getElementById('liveCategoryStatus');current.saving=true;current.update();current.render();status.textContent=tr("Je keuze opslaan…");call('xtreamSave',{sessionId:current.sessionId,categories:[...current.selected],allCategories:current.all},r=>{if(xtream!==current)return;if(r.error){current.saving=false;current.update();current.render();status.textContent=r.error;node.focus();}else{cancelXtream();toast(tr("Je zenderkeuze is opgeslagen."));settings();changed(true);}});break;}
    case'live:apps':apps();break;case'live:app':{if(config().apps===null)config().apps=selectedApps().slice();change(config().apps,d.id);save();apps();document.querySelector('#modal [data-id="'+CSS.escape(d.id)+'"]')?.focus({preventScroll:true});break;}
    case'live:provider':change(config().providers,d.id);save();settings();document.querySelector('#modal [data-id="'+d.id+'"]')?.focus({preventScroll:true});break;
+   case'live:tunerGuide':tunerGuide(d.id,d.fromGuide==='true');break;
+   case'live:tunerChannels':tunerMatches(d.id,d.feed,d.fromGuide==='true');break;
    case'live:source':source(d.id);break;case'live:enable':change(config().hiddenSources,d.id);save();source(d.id);break;
    case'live:removeConfirm':{const m=page(tr("Bron verwijderen?"),tr("Je abonnement en zenders blijven bestaan. Je kunt deze bron later opnieuw koppelen."),()=>source(d.id));m.append(button(tr("Annuleren"),'live:source',{id:d.id}),button(tr("Verwijderen"),'live:remove',{id:d.id}));focusModal();break;}
    case'live:remove':node.disabled=true;call('remove',{id:d.id},r=>{if(r.error){node.disabled=false;toast(r.error);}else settings();});break;
    case'live:permission':request('tvListingsPermission',{});if(!native)toast(tr("Android vraagt op de tv om toegang tot de zenderlijst."));break;
+   case'live:systemGuide':request('openSystemGuide',{sourceId:d.id});break;
    case'live:system':request('openSystemTv',{sourceId:d.id});if(!native)toast(tr("De tv-app wordt geopend."));break;
   }return true;
  }

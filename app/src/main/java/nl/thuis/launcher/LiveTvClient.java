@@ -22,6 +22,18 @@ final class LiveTvClient {
         default InputStream guide(Source source,String url)throws Exception{return new ByteArrayInputStream(get(source,url,128*1024*1024));}
     }
     private final Transport transport;
+    private static final class TunerChannels {
+        final String input; final long generation, loaded; final List<LiveTvData.Channel> list;
+        TunerChannels(String input,long generation,List<LiveTvData.Channel> channels){
+            this.input=input;this.generation=generation;this.loaded=android.os.SystemClock.elapsedRealtime();
+            this.list=Collections.unmodifiableList(channels);
+        }
+    }
+    private final java.util.concurrent.atomic.AtomicLong tunerGeneration=new java.util.concurrent.atomic.AtomicLong();
+    private volatile TunerChannels cachedTuner;
+    static synchronized void tunerChannelsChanged(){if(instance!=null)instance.invalidateTunerChannels();}
+    void invalidateTunerChannels(){tunerGeneration.incrementAndGet();cachedTuner=null;}
+    private final TunerGuideLinks tunerLinks;
     private final Map<String,String> tunerInputs=new ConcurrentHashMap<>();
     static final class Source {
         volatile List<LiveTvData.Channel> rawChannels=Collections.emptyList();volatile JSONArray rawPrograms=new JSONArray();
@@ -42,7 +54,7 @@ final class LiveTvClient {
     }
     private LiveTvClient(Context c){this(c,null,null,null);}
     LiveTvClient(Context c,LiveTvDiskCache channels,LiveTvDiskCache logos,Transport transport){
-        context=c;secrets=new SecretStore(c);this.transport=transport==null?new Transport(){
+        context=c;tunerLinks=new TunerGuideLinks(c.getSharedPreferences("tuner-guide-links",Context.MODE_PRIVATE));secrets=new SecretStore(c);this.transport=transport==null?new Transport(){
             public byte[] get(Source source,String url,int max)throws Exception{return fetchNetwork(source,url,max);}
             public InputStream guide(Source source,String url)throws Exception{return openGuide(source,url);}
         }:transport;
@@ -57,7 +69,7 @@ final class LiveTvClient {
     boolean canReadListings(){return context.checkSelfPermission(LISTINGS_PERMISSION)==android.content.pm.PackageManager.PERMISSION_GRANTED;}
     synchronized JSONArray snapshot() throws Exception {JSONArray out=new JSONArray();for(Source s:sources.values())out.put(new JSONObject().put("id",s.id).put("type",s.type).put("name",s.name).put("count",s.channels.size()).put("categoryCount",s.config.optJSONArray("categoryIds")==null?0:s.config.getJSONArray("categoryIds").length()).put("allCategories",s.config.optBoolean("allCategories")).put("configured",true).put("recordingConnections",s.config.optInt("recordingConnections",s.config.optInt("maxConnections",1))));
         tunerInputs.clear();TvInputManager manager=(TvInputManager)context.getSystemService(Context.TV_INPUT_SERVICE);if(manager!=null)for(TvInputInfo info:manager.getTvInputList())if(!info.isPassthroughInput()){
-            String id="tuner_"+LiveTvData.hash(info.getId());tunerInputs.put(id,info.getId());out.put(new JSONObject().put("id",id).put("type","builtin").put("name",String.valueOf(info.loadLabel(context))).put("needsPermission",!canReadListings()).put("configured",true));}
+            String id="tuner_"+LiveTvData.hash(info.getId());tunerInputs.put(id,info.getId());out.put(new JSONObject().put("id",id).put("hasSystemGuide",manufacturerGuide(info.getId())!=null).put("type","builtin").put("name",String.valueOf(info.loadLabel(context))).put("needsPermission",!canReadListings()).put("configured",true));}
         return out;
     }
     synchronized Source source(String id) throws IOException {Source s=sources.get(id);if(s==null)throw new IOException("This TV source is no longer connected.");return s;}
@@ -82,6 +94,7 @@ final class LiveTvClient {
         if(Arrays.asList("variantSettings","setVariantSettings","channelVariants","selectVariant","splitVariants","mergeVariants","variantCandidates","resetVariants").contains(op))return variants(q);
         if(op.equals("lineupSettings")||op.equals("setLineupSettings"))return lineupSettings(q);
         if(Arrays.asList("connectionSettings","saveConnectionSettings","refreshEpg").contains(op))return connectionSettings(q);
+        if(Arrays.asList("tunerSettings","setTunerFeed","tunerChannels","tunerStations","setTunerStation").contains(op))return tunerSettings(q);
         if(op.equals("add"))return add(q);
         if(op.equals("remove")){remove(q.optString("id"));return new JSONObject().put("sources",snapshot());}
         if(op.equals("xtreamCancel")){synchronized(drafts){drafts.remove(q.optString("sessionId"));}return new JSONObject().put("cancelled",true);}
@@ -411,7 +424,7 @@ final class LiveTvClient {
         return feed;
     }
     JSONObject programme(String sourceId,String channelId,String categoryId,long start)throws Exception {
-        Playback p=playback(sourceId,channelId,categoryId);JSONArray rows=p.inputId==null?playerPrograms(sourceId,Collections.singletonList(p.channel)):tunerPrograms(Collections.singletonList(p.channel),start,start+1);
+        Playback p=playback(sourceId,channelId,categoryId);JSONArray rows=p.inputId==null?playerPrograms(sourceId,Collections.singletonList(p.channel)):tunerPrograms(sourceId,Collections.singletonList(p.channel),start,start+1);
         for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);if(p.channel.matches(row.optString("channel"))&&row.optLong("start")==start)return new JSONObject(row.toString());}
         throw new IOException("This programme is no longer in the guide. Refresh the guide and try again.");
     }
@@ -432,8 +445,118 @@ final class LiveTvClient {
     void recordingConnections(String sourceId,int count)throws Exception {if(count<1||count>8)throw new IOException("Choose between one and eight stream connections.");Source s=source(sourceId);s.config.put("recordingConnections",count);save();}
     boolean canRecordTuner(Playback p){if(p.inputId==null)return false;TvInputManager m=(TvInputManager)context.getSystemService(Context.TV_INPUT_SERVICE);TvInputInfo info=m==null?null:m.getTvInputInfo(p.inputId);return info!=null&&info.canRecord();}
     private String input(String id) throws Exception {if(!tunerInputs.containsKey(id))snapshot();String input=tunerInputs.get(id);if(input==null)throw new IOException("This TV tuner is no longer available.");return input;}
-    private List<LiveTvData.Channel> builtinChannels(String id) throws Exception {String input=input(id);List<LiveTvData.Channel> list=new ArrayList<>();Uri uri=TvContract.buildChannelsUriForInput(input);
-        try(Cursor c=context.getContentResolver().query(uri,new String[]{TvContract.Channels._ID,TvContract.Channels.COLUMN_DISPLAY_NAME,TvContract.Channels.COLUMN_DISPLAY_NUMBER},null,null,null)){if(c!=null)while(c.moveToNext()&&list.size()<5000)list.add(new LiveTvData.Channel(id,c.getString(0),c.getString(1),c.getString(2),"",c.getString(0),TvContract.buildChannelUri(c.getLong(0)).toString(),false));}return list;
+    private List<LiveTvData.Channel> builtinChannels(String id) throws Exception {
+        String input=input(id);
+        long generation=tunerGeneration.get();TunerChannels cached=cachedTuner;
+        if(cached!=null && cached.generation==generation && cached.input.equals(input) && canReadListings()
+            && android.os.SystemClock.elapsedRealtime()-cached.loaded<30000)return cached.list;
+        Uri uri=TvContract.buildChannelsUriForInput(input);
+        String[] core={TvContract.Channels._ID,TvContract.Channels.COLUMN_DISPLAY_NAME,TvContract.Channels.COLUMN_DISPLAY_NUMBER};
+        String[] dvb={core[0],core[1],core[2],TvContract.Channels.COLUMN_ORIGINAL_NETWORK_ID,
+            TvContract.Channels.COLUMN_TRANSPORT_STREAM_ID,TvContract.Channels.COLUMN_SERVICE_ID};
+        Cursor cursor;
+        try { cursor=context.getContentResolver().query(uri,dvb,null,null,null); }
+        catch (IllegalArgumentException | android.database.sqlite.SQLiteException unsupported) {
+            cursor=context.getContentResolver().query(uri,core,null,null,null);
+        }
+        List<LiveTvData.Channel> list=new ArrayList<>();
+        Set<String> names=new HashSet<>(), repeated=new HashSet<>();
+        try (Cursor c=cursor) {
+            if(c==null)return list;
+            int network=c.getColumnIndex(dvb[3]), transport=c.getColumnIndex(dvb[4]), service=c.getColumnIndex(dvb[5]);
+            while(list.size()<LiveTvData.MAX_CHANNELS && c.moveToNext()) {
+                String row=c.getString(0);
+                LiveTvData.Channel channel=new LiveTvData.Channel(id,row,c.getString(1),c.getString(2),"",row,TvContract.buildChannelUri(c.getLong(0)).toString(),false);
+                String name=XmlTvStations.matchName(channel.title);
+                if(!names.add(name))repeated.add(name);
+                channel.tunerStationKey="row:"+row+":"+channel.title;
+                if(network>=0 && transport>=0 && service>=0 && !c.isNull(network) && !c.isNull(transport) && !c.isNull(service)
+                    && c.getInt(network)>0 && c.getInt(transport)>0 && c.getInt(service)>0)
+                    channel.tunerStationKey="dvb:"+c.getInt(network)+":"+c.getInt(transport)+":"+c.getInt(service);
+                list.add(channel);
+            }
+        }
+        for(LiveTvData.Channel channel:list)channel.uniqueTunerName=!repeated.contains(XmlTvStations.matchName(channel.title));
+        TunerChannels result=new TunerChannels(input,generation,list);
+        if(!list.isEmpty() && canReadListings())cachedTuner=result;
+        return result.list;
+    }
+    private synchronized JSONArray guideFeeds() throws Exception {
+        JSONArray available=new JSONArray();
+        for(Source s:sources.values())if(!IptvSettings.xmltvUrl(s.config).isEmpty())
+            available.put(new JSONObject().put("id",s.id).put("name",s.name));
+        return available;
+    }
+    private TunerGuideLinks.Feed linkedFeed(Source s) throws Exception {
+        String address=IptvSettings.xmltvUrl(s.config);
+        if(address.isEmpty())throw new IOException("Enter an XMLTV guide address.");
+        XmlTvGuide cache=xmltv(s);
+        XmlTvGuide.Download download=()->transport.guide(s,address);
+        return new TunerGuideLinks.Feed(){
+            public XmlTvStations stations() throws Exception {return cache.stations(IptvSettings.refreshMillis(s.config),download);}
+            public JSONArray programmes(List<LiveTvData.Channel> stations) throws Exception {
+                return IptvSettings.shift(cache.guide(stations,IptvSettings.refreshMillis(s.config),false,download),s.config);
+            }
+        };
+    }
+    private JSONObject tunerSettings(JSONObject q) throws Exception {
+        String id=q.getString("id"),op=q.getString("op");
+        input(id);
+        if(op.equals("setTunerFeed")) {
+            String feed=q.getString("feed");
+            if(!feed.isEmpty() && IptvSettings.xmltvUrl(source(feed).config).isEmpty())throw new IOException("Enter an XMLTV guide address.");
+            tunerLinks.select(id,feed);
+        }
+        JSONObject settings=tunerLinks.settings(id);
+        String feed=settings.optString("source");
+        if(op.equals("tunerSettings") || op.equals("setTunerFeed")) {
+            JSONArray feeds=guideFeeds();
+            boolean available=false;
+            for(int i=0;i<feeds.length();i++)if(feed.equals(feeds.getJSONObject(i).getString("id")))available=true;
+            return new JSONObject().put("feed",available?feed:"").put("feeds",feeds);
+        }
+        if(!canReadListings())throw new IOException("Allow Thuis to read TV listings to view shared tuner channels and their guide.");
+        if(feed.isEmpty() || !feed.equals(q.optString("feed")))throw new IOException("This source changed. Reopen its settings.");
+        XmlTvStations index=linkedFeed(source(feed)).stations();
+        int offset=Math.max(0,Math.min(16000,q.optInt("offset")));
+        String term=XmlTvStations.name(LiveTvData.clean(q.optString("query"),120));
+        if(op.equals("tunerStations"))return index.search(term,offset);
+        List<LiveTvData.Channel> channels=builtinChannels(id);
+        if(op.equals("setTunerStation")) {
+            LiveTvData.Channel channel=ChannelVariants.find(channels,q.getString("channel"));
+            if(channel==null)throw new IOException("This tuner channel is inaccessible.");
+            String station=q.getString("station");
+            if(!station.isEmpty() && !index.contains(station))throw new IOException("This source changed. Reopen its settings.");
+            tunerLinks.map(id,feed,channel,station);
+            return new JSONObject().put("saved",true);
+        }
+        JSONArray list=new JSONArray(); int found=0;
+        for(LiveTvData.Channel channel:channels){
+            if(!term.isEmpty() && !XmlTvStations.name(channel.title+" "+channel.number).contains(term))continue;
+            if(found++<offset)continue;
+            if(list.length()==32)return new JSONObject().put("channels",list).put("next",offset+32);
+            list.put(new JSONObject().put("id",channel.id).put("name",channel.title).put("number",channel.number)
+                .put("station",TunerGuideLinks.station(settings,channel,index)));
+        }
+        return new JSONObject().put("channels",list).put("next",-1);
+    }
+    private TunerGuide.Result tunerSchedule(String id,List<LiveTvData.Channel> visible,long from,long to,int maximum){
+        TunerGuide.Result result=new TunerGuide(context.getContentResolver()).read(visible,from,to,maximum);
+        try{
+            JSONObject settings=tunerLinks.settings(id);
+            String feed=settings.optString("source");
+            if(!feed.isEmpty() && !visible.isEmpty()){
+                Source s; synchronized(this){s=sources.get(feed);}
+                if(s==null)return result;
+                TunerGuideLinks.supplement(result.programs,visible,from,to,maximum,settings,linkedFeed(s),s.name);
+            }
+        }catch(Exception e){result.linkWarning="The linked guide could not be read. Check the guide source.";}
+        if(result.programs.length()>0){
+            Set<String> covered=new HashSet<>();
+            for(int i=0;i<result.programs.length();i++)covered.add(result.programs.optJSONObject(i).optString("channel"));
+            result.incomplete=visible.stream().anyMatch(c->!covered.contains(c.id));
+        }
+        return result;
     }
     private JSONObject builtinGuide(String id,JSONObject q) throws Exception {
         input(id);
@@ -446,9 +569,10 @@ final class LiveTvClient {
             Set<String> ids=new HashSet<>();JSONArray pageChannels=out.getJSONArray("channels");
             for(int i=0;i<pageChannels.length();i++)ids.add(pageChannels.getJSONObject(i).getString("id"));
             List<LiveTvData.Channel> visible=new ArrayList<>();for(LiveTvData.Channel channel:list)if(ids.contains(channel.id))visible.add(channel);
-            TunerGuide.Result result=new TunerGuide(context.getContentResolver()).read(visible,out.getLong("start"),out.getLong("end"),2000);
+            TunerGuide.Result result=tunerSchedule(id,visible,out.getLong("start"),out.getLong("end"),2000);
             out=page(list,result.programs,q).put("indexOnly",false).put("guideStatus",result.status());
-            if(!visible.isEmpty()&&!result.warning().isEmpty())out.put("warning",result.warning()).put("openSystem",true).put("retryAfterMs",30000);
+            if(!visible.isEmpty()&&!result.warning().isEmpty())out.put("warning",result.warning()).put("openSystem",true)
+                .put("hasSystemGuide",manufacturerGuide(input(id))!=null).put("retryAfterMs",30000);
             return out;
         }catch(SecurityException e){return new JSONObject().put("channels",new JSONArray()).put("programs",new JSONArray()).put("message","Android restricts the built-in tuner on this TV. You can open the existing TV app here.").put("openSystem",true);}
     }
@@ -462,11 +586,11 @@ final class LiveTvClient {
     /** Background-only reads for the native player. Tuner queries are bounded to the visible channels and the playing channel. */
     JSONArray playerPrograms(String sourceId,List<LiveTvData.Channel> visible){
         if(!sourceId.startsWith("tuner_")){try{Source s=source(sourceId);if(s.type.equals("xtream"))return sourceGuide(s,visible,false);load(s,false);return sourceGuide(s,visible,false);}catch(Exception ignored){try{return source(sourceId).programs;}catch(Exception missing){return new JSONArray();}}}
-        long now=System.currentTimeMillis();return tunerPrograms(visible,now-21600000,now+10800000);
+        long now=System.currentTimeMillis();return tunerPrograms(sourceId,visible,now-21600000,now+10800000);
     }
-    private JSONArray tunerPrograms(List<LiveTvData.Channel> visible,long from,long to){
+    private JSONArray tunerPrograms(String id,List<LiveTvData.Channel> visible,long from,long to){
         if(!canReadListings())return new JSONArray();
-        return new TunerGuide(context.getContentResolver()).read(visible,from,to,300).programs;
+        return tunerSchedule(id,visible,from,to,300).programs;
     }
     android.graphics.Bitmap playerLogo(String sourceId,LiveTvData.Channel channel){
         try{byte[] bytes;
@@ -477,6 +601,18 @@ final class LiveTvClient {
             if(o.outWidth<=0||o.outHeight<=0||o.outWidth>2048||o.outHeight>2048)return null;o.inSampleSize=1;while(o.outWidth/o.inSampleSize>384||o.outHeight/o.inSampleSize>256)o.inSampleSize*=2;o.inJustDecodeBounds=false;
             return android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
         }catch(Exception ignored){return null;}
+    }
+    private Intent manufacturerGuide(String input) {
+        ComponentName service=ComponentName.unflattenFromString(input);
+        if(service==null || !service.getPackageName().startsWith("com.sony."))return null;
+        String pkg="com.sony.dtv.tvxlauncher.programguide";
+        android.content.pm.PackageManager pm=context.getPackageManager();
+        Intent guide=pm.getLeanbackLaunchIntentForPackage(pkg);
+        return guide!=null?guide:pm.getLaunchIntentForPackage(pkg);
+    }
+    Intent systemGuide(String id) throws Exception {
+        Intent guide=manufacturerGuide(input(id));
+        return guide!=null?guide:systemTv(id);
     }
     Intent systemTv(String id) throws Exception {String input=input(id);TvInputManager m=(TvInputManager)context.getSystemService(Context.TV_INPUT_SERVICE);TvInputInfo info=m==null?null:m.getTvInputInfo(input);if(info==null)throw new IOException("The TV tuner is unavailable.");String pkg=info.getServiceInfo().packageName;Intent i=new Intent(Intent.ACTION_VIEW,TvContract.Channels.CONTENT_URI).setPackage(pkg).putExtra(TvInputInfo.EXTRA_INPUT_ID,input);if(i.resolveActivity(context.getPackageManager())!=null)return i;
         i=context.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);if(i!=null)return i;return new Intent(Intent.ACTION_VIEW,TvContract.Channels.CONTENT_URI).putExtra(TvInputInfo.EXTRA_INPUT_ID,input);

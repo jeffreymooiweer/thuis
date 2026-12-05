@@ -1,6 +1,6 @@
 [package]
 name = "thuis-installer"
-version = "0.7.0-dev42"
+version = "0.7.0-dev44"
 edition = "2021"
 
 [build-dependencies]

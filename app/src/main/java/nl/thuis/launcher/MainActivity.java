@@ -27,12 +27,15 @@ public final class MainActivity extends Activity {
     private final Map<String,MediaClient> mediaClients=new ConcurrentHashMap<>();private MediaRequests mediaRequests;private DiscoveryClient discovery;private RecommendationClient recommendations;private LauncherConfig config;private volatile WebView web;private PlexClient plex;private SharedPreferences prefs;private AppearanceSettings display;
     private FrameLayout root;
     private NativeHome nativeHome;
+    private NativeSettings settings;
+    private NativeSettings.Menu settingsMenu;
     private LauncherUpdates updates;
     private final Bridge commands = new Bridge();
     private boolean webReady, firstWebStartup;
     private volatile boolean legacyWebScripts;
     private volatile String pendingPage = "";
     private long navigationId, menuOpenedAt, lastMenuMillis;
+    private boolean settingsDrawn;
     private int webInstances;
     private boolean nativeBackdrop;
     private android.widget.ProgressBar menuProgress;
@@ -73,7 +76,9 @@ public final class MainActivity extends Activity {
         root=new FrameLayout(this);root.setBackgroundColor(Color.rgb(16,17,19));setContentView(root);
         nativeHome=new NativeHome(this,new HomeContent(config.snapshot()),new HomeArtwork(this::resource,12*1024*1024),new NativeHome.Actions(){
             public void request(String action,JSONObject data){commands.request(action,data.toString());}
-            public void page(String action,JSONObject data){openWeb(action,data);}
+            public void page(String action,JSONObject data){
+                if(action.equals("settings"))openSettings("");else openWeb(action,data);
+            }
         },saved);
         root.addView(nativeHome,new FrameLayout.LayoutParams(-1,-1));
         try {updates = new LauncherUpdates(this, root, getPackageManager().getPackageInfo(getPackageName(), 0).versionName);} catch (PackageManager.NameNotFoundException e) {throw new IllegalStateException(e); }
@@ -87,7 +92,10 @@ public final class MainActivity extends Activity {
         JSONObject wizard=config.snapshot().optJSONObject("wizard");
         String status=wizard==null?"new":wizard.optString("status","new");
         String restored=saved==null?"":saved.getString("openWebPage","");
-        if(!restored.isEmpty())try{openWeb(restored,new JSONObject(saved.getString("openWebData","{}")));}catch(JSONException ignored){}
+        if(saved!=null && saved.containsKey("settingsFocus")){
+            openSettings(saved.getString("settingsFocus",""));
+            if(!restored.isEmpty())try{openWeb(restored,new JSONObject(saved.getString("openWebData","{}")));}catch(JSONException ignored){}
+        }else if(!restored.isEmpty())try{openWeb(restored,new JSONObject(saved.getString("openWebData","{}")));}catch(JSONException ignored){}
         else if(getIntent().hasExtra("thuis.page"))openRequestedPage();
         else if(status.equals("new")||status.equals("inProgress")){firstWebStartup=saved==null;openWeb("onboarding",new JSONObject());}
         root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or_,ob)->{if(r-l!=or_-ol||b-t!=ob-ot)updateDisplay();});
@@ -95,6 +103,41 @@ public final class MainActivity extends Activity {
         if(web==null&&saved==null)root.post(()->{if(!destroyed&&nativeHome.isActive())nativeHome.startup();});
         io.execute(()->{enumerateApps();plex.restore();for(MediaClient client:mediaClients.values())if(!destroyed)io.execute(client::restore);});
         commands.request("liveTv",HomeContent.data("op","list","requestId","native_sources").toString());
+    }
+    private void openSettings(String focus){
+        if(settings!=null || destroyed)return;
+        long start=android.os.SystemClock.uptimeMillis();
+        try {
+            if(settingsMenu==null)try(InputStream in=getAssets().open("settings-menu.json")){
+                settingsMenu=new NativeSettings.Menu(in);
+            }
+            settings=new NativeSettings(nativeHome,settingsMenu,focus,action->{
+                if(!pendingPage.isEmpty())return;
+                if(action.equals("close"))dismissSettings();
+                else if(action.equals("tvSettings"))commands.request(action,"{}");
+                else openWeb(action,HomeContent.data("settingsParent",true));
+            });
+        }catch(IOException|JSONException e){openWeb("settings",new JSONObject());return;}
+        nativeHome.active(false);
+        nativeHome.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        settingsDrawn=false;
+        final NativeSettings panel=settings;
+        root.addView(panel,new FrameLayout.LayoutParams(-1,-1));
+        panel.show(true);
+        panel.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener(){
+            public boolean onPreDraw(){
+                panel.getViewTreeObserver().removeOnPreDrawListener(this);
+                if(settings==panel){settingsDrawn=true;lastMenuMillis=android.os.SystemClock.uptimeMillis()-start;}
+                return true;
+            }
+        });
+    }
+    private void dismissSettings(){
+        if(settings==null)return;
+        root.removeView(settings);
+        settings=null;
+        nativeHome.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        if(pendingPage.isEmpty())nativeHome.active(true);
     }
     private void createWeb(){
         android.content.pm.PackageInfo engine=WebView.getCurrentWebViewPackage();
@@ -154,6 +197,7 @@ public final class MainActivity extends Activity {
                     target.setVisibility(View.VISIBLE);
                     setNativeBackdrop(nativeBackdrop);
                     target.requestFocus();
+                    target.evaluateJavascript("window.__thuis.focusNativePage()",null);
                     hideMenuProgress();
                     lastMenuMillis=android.os.SystemClock.uptimeMillis()-menuOpenedAt;
                 }
@@ -163,7 +207,10 @@ public final class MainActivity extends Activity {
     private void setNativeBackdrop(boolean show){
         nativeBackdrop=show;
         web.setBackgroundColor(show||!savingMemory?Color.TRANSPARENT:Color.rgb(16,17,19));
-        if(web.getVisibility()==View.VISIBLE)nativeHome.setVisibility(show?View.VISIBLE:View.INVISIBLE);
+        if(web.getVisibility()==View.VISIBLE){
+            nativeHome.setVisibility(show?View.VISIBLE:View.INVISIBLE);
+            if(settings!=null)settings.setVisibility(View.INVISIBLE);
+        }
     }
     private void hideMenuProgress(){
         root.removeCallbacks(showMenuProgress);
@@ -184,7 +231,8 @@ public final class MainActivity extends Activity {
             web.onPause();
             root.postDelayed(releaseIdleMenu,KEEP_MENU_MS);
         }else closeWeb();
-        nativeHome.active(true);
+        if(settings==null)nativeHome.active(true);
+        else {nativeHome.setVisibility(View.VISIBLE);settings.show(false);}
     }
     private void closeWeb(){
         if(root!=null){root.removeCallbacks(releaseIdleMenu);root.removeCallbacks(showMenuProgress);}
@@ -193,7 +241,7 @@ public final class MainActivity extends Activity {
     }
     private static String js(JSONObject value){return value.toString().replace("\u2028","\\u2028").replace("\u2029","\\u2029");}
     private void webEvent(String kind,JSONObject value){if(web!=null&&webReady&&!pendingPage.isEmpty())web.evaluateJavascript("window.onNativeEvent("+JSONObject.quote(kind)+","+js(value)+")",null);}
-    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);nativeHome.save(out);if(web!=null){out.putString("openWebPage",pendingPage);if(pageData.toString().length()<20000)out.putString("openWebData",pageData.toString());}}
+    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);nativeHome.save(out);if(settings!=null)out.putString("settingsFocus",settings.selectedAction());if(web!=null){out.putString("openWebPage",pendingPage);if(pageData.toString().length()<20000)out.putString("openWebData",pageData.toString());}}
     @Override public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=TRIM_MEMORY_RUNNING_LOW){if(nativeHome!=null)nativeHome.art.trim();if(pendingPage.isEmpty())closeWeb();}}
     private WebResourceResponse resource(Uri uri){
         if(!"https".equals(uri.getScheme())||!"thuis.local".equals(uri.getHost()))return missing();
@@ -280,7 +328,7 @@ public final class MainActivity extends Activity {
     private android.database.ContentObserver listingsObserver;
     private final android.os.Handler listingsHandler=new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean listingsChannelsChanged;
-    private final Runnable listingsChanged=()->{JSONObject data=new JSONObject();try{data.put("channels",listingsChannelsChanged);}catch(Exception ignored){}listingsChannelsChanged=false;emit("tvListingsChanged",data);};
+    private final Runnable listingsChanged=()->{if(listingsChannelsChanged)LiveTvClient.tunerChannelsChanged();JSONObject data=new JSONObject();try{data.put("channels",listingsChannelsChanged);}catch(Exception ignored){}listingsChannelsChanged=false;emit("tvListingsChanged",data);};
     private void watchTvListings(){
         if(listingsObserver!=null||checkSelfPermission(LiveTvClient.LISTINGS_PERMISSION)!=PackageManager.PERMISSION_GRANTED)return;
         listingsObserver=new android.database.ContentObserver(listingsHandler){@Override public void onChange(boolean self,Uri uri){
@@ -316,7 +364,7 @@ public final class MainActivity extends Activity {
                 changedWebState.addAll(webState.keySet());
                 deliverPage();
             });return;}
-            if(action.equals("nativeHome")){runOnUiThread(()->{if(web==null||!current()||pendingPage.isEmpty())return;returnNative(true);String screen=p.optString("screen");if(Arrays.asList("home","apps","library").contains(screen))nativeHome.route(screen);});return;}
+            if(action.equals("nativeHome")){runOnUiThread(()->{if(web==null||!current()||pendingPage.isEmpty())return;String screen=p.optString("screen");boolean route=Arrays.asList("home","apps","library").contains(screen);if(route)dismissSettings();returnNative(true);if(route)nativeHome.route(screen);});return;}
             if(action.equals("nativeBackdrop")){runOnUiThread(()->{if(current()&&web!=null&&!pendingPage.isEmpty())setNativeBackdrop(p.optBoolean("show"));});return;}
             if(action.equals("menuLoadFailed")){runOnUiThread(()->{if(current()&&!pendingPage.isEmpty())menuFailed();});return;}
             if(!ready)return;
@@ -358,6 +406,7 @@ public final class MainActivity extends Activity {
                     emit("liveTv",result.put("requestId",requestId));break;
                 }
                 case"tvListingsPermission":runOnUiThread(()->requestTvListings());break;
+                case"openSystemGuide":launch(LiveTvClient.get(MainActivity.this).systemGuide(p.optString("sourceId")),"Open de tv-app met de tv-knop op je afstandsbediening.");break;
                 case"openSystemTv":launch(LiveTvClient.get(MainActivity.this).systemTv(p.optString("sourceId")),"Open de tv-app met de tv-knop op je afstandsbediening.");break;
                 case"catalog":{
                     String provider=p.optString("provider"),requestId=p.optString("requestId"),lane=p.optString("lane");JSONObject result;
@@ -411,24 +460,25 @@ public final class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
     @Override public void onBackPressed(){
-        if(pendingPage.isEmpty()){if(nativeHome==null||!nativeHome.back())super.onBackPressed();return;}
+        if(pendingPage.isEmpty()){if(settings!=null)dismissSettings();else if(nativeHome==null||!nativeHome.back())super.onBackPressed();return;}
         if(web==null||web.getVisibility()!=View.VISIBLE){returnNative(false);return;}
         long id=navigationId;
         web.evaluateJavascript("window.thuisBack ? window.thuisBack() : false",value->{
             if(id==navigationId && !"true".equals(value))returnNative(false);
         });
     }
-    @Override protected void onResume(){super.onResume();if(updates!=null)updates.resume();if(nativeHome!=null)nativeHome.foreground(true);watchTvListings();if(appStore!=null)appStore.resume();HomeBridgeService.homeResumed(this);if(heroPreview!=null)heroPreview.foreground(true);if(livePreview!=null)livePreview.foreground(true);if(thumbnailLoader!=null)thumbnailLoader.foreground(true);if(web!=null&&!pendingPage.isEmpty())web.onResume();updateDisplay();if(ready&&resumedOnce){emit("filter",FilterSettings.snapshot(this));emit("dream",DreamSettings.snapshot(this));emit("resumed",new JSONObject());emit("tvListingsChanged",new JSONObject());io.execute(this::enumerateApps);}resumedOnce=true;}
+    @Override protected void onResume(){super.onResume();if(updates!=null)updates.resume();if(nativeHome!=null)nativeHome.foreground(true);watchTvListings();if(appStore!=null)appStore.resume();HomeBridgeService.homeResumed(this);if(heroPreview!=null)heroPreview.foreground(true);if(livePreview!=null)livePreview.foreground(true);if(thumbnailLoader!=null)thumbnailLoader.foreground(true);if(web!=null&&!pendingPage.isEmpty())web.onResume();updateDisplay();if(resumedOnce)LiveTvClient.tunerChannelsChanged();if(ready&&resumedOnce){emit("filter",FilterSettings.snapshot(this));emit("dream",DreamSettings.snapshot(this));emit("resumed",new JSONObject());emit("tvListingsChanged",new JSONObject());io.execute(this::enumerateApps);}resumedOnce=true;}
     @Override protected void onPause(){if(updates!=null)updates.pause();if(nativeHome!=null)nativeHome.foreground(false);stopWatchingTvListings();if(heroPreview!=null)heroPreview.foreground(false);if(livePreview!=null)livePreview.foreground(false);if(thumbnailLoader!=null)thumbnailLoader.foreground(false);previewRequested=false;super.onPause();if(startupSound!=null)startupSound.stop();if(web!=null)web.onPause();plex.cancelPin();for(MediaClient client:mediaClients.values())client.cancelQuick();if(ready)emit("paused",new JSONObject());}
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(heroPreview!=null&&!focus)heroPreview.stop();if(livePreview!=null&&!focus)livePreview.stop();if(thumbnailLoader!=null&&!focus)thumbnailLoader.stop();if(focus&&ready)emit("previewResume",new JSONObject());}
     private void openRequestedPage(){String page=getIntent().getStringExtra("thuis.page");if("display".equals(page)||"privacy".equals(page)){getIntent().removeExtra("thuis.page");openWeb(page.equals("display")?"displaySettings":"privacyFilter",new JSONObject());}}
     @Override public void dump(String prefix,FileDescriptor fd,PrintWriter writer,String[] args){
         super.dump(prefix,fd,writer,args);
         if(display!=null)writer.println(prefix+"Thuis display: "+display.snapshot(web));
-        writer.println(prefix+"Thuis navigation: page="+(pendingPage.isEmpty()?"native":pendingPage)+" visible="+(web!=null&&web.getVisibility()==View.VISIBLE)+" webInstances="+webInstances+" lastOpenMs="+lastMenuMillis);
+        boolean settingsRoot=settings!=null && pendingPage.isEmpty();
+        writer.println(prefix+"Thuis navigation: page="+(settingsRoot?"settings":pendingPage.isEmpty()?"native":pendingPage)+" visible="+(settingsRoot && settingsDrawn || web!=null&&web.getVisibility()==View.VISIBLE)+" webInstances="+webInstances+" lastOpenMs="+lastMenuMillis);
         if(heroPreview!=null)writer.println(prefix+"Thuis preview: "+heroPreview.snapshot());
         if(web!=null)writer.println(prefix+"Thuis view: "+web.getWidth()+"x"+web.getHeight()+" scroll="+web.getScrollX()+","+web.getScrollY());
     }
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent.hasExtra("thuis.page")){openRequestedPage();return;}if(!pendingPage.isEmpty())returnNative(false);nativeHome.route("home");}
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);dismissSettings();if(intent.hasExtra("thuis.page")){openRequestedPage();return;}if(!pendingPage.isEmpty())returnNative(false);nativeHome.route("home");}
     @Override protected void onDestroy(){destroyed=true;if(updates!=null)updates.close();if(nativeHome!=null)nativeHome.close();stopWatchingTvListings();if(appStore!=null)appStore.close();FilterSettings.prefs(this).unregisterOnSharedPreferenceChangeListener(filterListener);if(heroPreview!=null)heroPreview.close();if(livePreview!=null)livePreview.close();if(thumbnailLoader!=null)thumbnailLoader.close();if(startupSound!=null)startupSound.close();plex.close();for(MediaClient client:mediaClients.values())client.close();io.shutdownNow();closeWeb();super.onDestroy();}
 }

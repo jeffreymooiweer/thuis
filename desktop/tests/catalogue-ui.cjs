@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright'),{prepare}=require('./fixtures/desktop-ui.cjs'),{classify}=require('../src/debloat.cjs'),{privacyReview}=require('../src/privacy-review.cjs'),locale=require('../src/locale.cjs');
 const out=path.resolve(__dirname,'../../test-results/cleanup-ux');fs.mkdirSync(out,{recursive:true});
 const inventory=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/sony-cleanup-packages.json'))),levels={light:1,balanced:2,advanced:3};
-(async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const errors=[],checks=[];
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.THUIS_CHROMIUM||undefined,args:['--no-sandbox']});const errors=[],checks=[];
 try{
  const page=await browser.newPage({viewport:{width:1180,height:840},reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));locale.configure('nl');let allDisabled=false;
  await page.exposeFunction('readCatalogue',options=>{

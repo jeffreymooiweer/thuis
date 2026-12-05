@@ -16954,5 +16954,89 @@
     "references": [
       "app/src/main/java/nl/thuis/launcher/LauncherUpdates.java"
     ]
+  },
+  "Digital TV supplies the guide when your TV shares it. A linked guide can fill gaps while you watch through the tuner.": {
+    "source": "Digital TV supplies the guide when your TV shares it. A linked guide can fill gaps while you watch through the tuner.",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Digital TV only": {
+    "source": "Digital TV only",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Additional guide": {
+    "source": "Additional guide",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "To fill gaps, connect an IPTV account or a playlist with an XMLTV guide in Live TV settings.": {
+    "source": "To fill gaps, connect an IPTV account or a playlist with an XMLTV guide in Live TV settings.",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Match channels": {
+    "source": "Match channels",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Choose a guide station if its name differs from the digital channel.": {
+    "source": "Choose a guide station if its name differs from the digital channel.",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Choose the station that carries the same programmes.": {
+    "source": "Choose the station that carries the same programmes.",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Choose a digital channel.": {
+    "source": "Choose a digital channel.",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "No matching station": {
+    "source": "No matching station",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv.js"
+    ]
+  },
+  "Open TV guide": {
+    "source": "Open TV guide",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/browse.js"
+    ]
+  },
+  "Guide from {0}": {
+    "source": "Guide from {0}",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/browse.js"
+    ]
+  },
+  "The linked guide could not be read. Check the guide source.": {
+    "source": "The linked guide could not be read. Check the guide source.",
+    "language": "en",
+    "references": [
+      "app/src/main/assets/live-tv-text.js"
+    ]
   }
 }

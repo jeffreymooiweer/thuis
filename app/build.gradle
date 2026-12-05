@@ -29,7 +29,7 @@ android {
 def legacyDir = layout.buildDirectory.dir('generated/tv-screens')
 android.sourceSets.main.assets.srcDir(legacyDir)
 def legacyTvScreens = tasks.register('legacyTvScreens', Exec) {
-    inputs.files(fileTree('src/main/assets') { include '*.js', 'i18n/*.js' })
+    inputs.files(fileTree('src/main/assets') { include '*.js', 'i18n/*.js', 'i18n/languages.json' })
     inputs.files(rootProject.files('tools/build-tv-screens.cjs', 'tools/legacy-webview.js', 'desktop/pnpm-lock.yaml'))
     outputs.dir(legacyDir)
     commandLine 'node', rootProject.file('tools/build-tv-screens.cjs'), legacyDir.get().asFile

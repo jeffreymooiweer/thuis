@@ -80,11 +80,28 @@ async function inspect(){
 }
 $('chooseAdb').onclick=()=>task(async()=>{await api.chooseAdb();await refreshStatus();if(status.adbReady){showDevices(await api.devices());say(tr('ADB is ready. Connect your TV.'));}});
 $('downloadAdb').onclick=()=>task(()=>api.platformTools());
-$('connectForm').onsubmit=e=>{e.preventDefault();task(async()=>{say(tr('Connecting…'));const address=$('address').value.trim();showDevices(await api.connect(address),address);const device=availableDevices.find(d=>d.serial===$('device').value);if(device?.state==='device')await inspect();else say(tr('Allow on the TV'));});};
-$('pairForm').onsubmit=e=>{e.preventDefault();const code=$('pairCode').value;$('pairCode').value='';task(async()=>{say(tr('Pairing with your TV…'));const result=await api.pair($('pairAddress').value,code);say(tr(result.message));$('address').focus();});};
+function connectionFeedback(device){
+  if(device?.state==='unauthorized')say(tr('Allow USB/network debugging on the TV first.'));
+  else if(device)say(tr('This device is offline or inaccessible. Check ADB on the TV.'),true);
+  else say(tr('This device is no longer connected. Refresh the device list.'),true);
+}
+$('connectForm').onsubmit=e=>{
+  e.preventDefault();task(async()=>{
+    say(tr('Connecting…'));const address=$('address').value.trim();showDevices(await api.connect(address),address);
+    const device=availableDevices.find(d=>d.serial===$('device').value);
+    if(device?.state==='device')await inspect();else connectionFeedback(device);
+  });
+};
+$('pairForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const code=$('pairCode').value;$('pairCode').value='';
+  const paired=await task(async()=>{say(tr('Pairing with your TV…'));const result=await api.pair($('pairAddress').value,code);say(tr(result.message));return true;});
+  if(paired)$('pairDetails').open=false;
+  $(paired?'address':'pairCode').focus();
+};
 $('refresh').onclick=()=>task(async()=>{showDevices(await api.devices());say(tr('Device list updated.'));});
 $('device').onchange=()=>{if(inspectedSerial!==$('device').value)clearDevice();controls();};
-$('inspect').onclick=()=>task(inspect);
+$('inspect').onclick=()=>task(()=>{const device=availableDevices.find(d=>d.serial===$('device').value);if(device?.state==='device')return inspect();connectionFeedback(device);});
 $('install').onclick=()=>task(async()=>{say(tr('Checking the APK and saving recovery information…'));showInfo(await api.install(id()));say(tr('Thuis is installed. Choose Open on TV to connect your media library.'));});
 $('launch').onclick=()=>task(async()=>say((await api.launch(id())).message));
 $('display').onclick=()=>task(async()=>say((await api.launch(id(),'display')).message));

@@ -14,8 +14,8 @@ if not android:raise SystemExit('Android SDK 36 is required for compile-time Con
 classpath=str(jar)+os.pathsep+str(android)
 src=root/'app/src/main/java/nl/thuis/launcher';out=root/'build/java-tests';out.mkdir(parents=True,exist_ok=True)
 subprocess.run([sys.executable,str(root/'tools/generate-channel-order.py'),'--check'],check=True)
-classes=['IptvSettings','XmlTvGuide','DutchProgrammeArtwork','LiveThumbnailStore','HomeTvData','ProgrammeMetadata','ProgrammeMetadataResolver','ProgrammeMetadataCache','LiveTvDiskCache','DiscoveryApi','MediaIdentity','PlexData','MediaData','VideoQuality','CatalogData','PreviewData','PreviewStream','PreviewMedia','LiveTvData','ChannelVariants','ChannelLineups','CountryChannelOrder','ChannelOrderData','CountryLineupLoader','XtreamApi','LivePlayerGuide','ImagePolicy','PlexMetadata','DnsWire','DnsTcpSession','RequestApi','MediaLink','ArtworkFailures','LauncherConfig','BackupData']
+classes=['IptvSettings','XmlTvStations','XmlTvGuide','DutchProgrammeArtwork','LiveThumbnailStore','HomeTvData','ProgrammeMetadata','ProgrammeMetadataResolver','ProgrammeMetadataCache','LiveTvDiskCache','DiscoveryApi','MediaIdentity','PlexData','MediaData','VideoQuality','CatalogData','PreviewData','PreviewStream','PreviewMedia','LiveTvData','ChannelVariants','ChannelLineups','CountryChannelOrder','ChannelOrderData','CountryLineupLoader','XtreamApi','LivePlayerGuide','ImagePolicy','PlexMetadata','DnsWire','DnsTcpSession','RequestApi','MediaLink','ArtworkFailures','LauncherConfig','BackupData']
 tests=sorted((root/'tests').glob('*Test.java'))
 subprocess.run([str(javac),'-cp',classpath,'-d',str(out)]+[str(src/(c+'.java')) for c in classes]+list(map(str,tests)),check=True)
-for test in tests:subprocess.run([str(java),'-cp',str(out)+os.pathsep+classpath,'nl.thuis.launcher.'+test.stem],check=True)
+for test in tests:subprocess.run([str(java),'-cp',str(out)+os.pathsep+classpath,'nl.thuis.launcher.'+test.stem],cwd=root,check=True)
 print(str(len(tests))+' Java suites passed.')

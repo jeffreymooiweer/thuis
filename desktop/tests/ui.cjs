@@ -18,7 +18,7 @@ const out=path.resolve(__dirname,'../../test-results/desktop');fs.mkdirSync(out,
         launch:async(id,page)=>{window.testCalls.push(['launch',id,page]);return {message:'Opened on TV.'};},
         activate:async(id,allowed)=>{window.testCalls.push(['activate',id,allowed]);return {message:'Home opens Thuis.'};},
         restore:async()=>({message:'Original home screen restored.'}),debloatHistory:async()=>[],
-        pair:async(address,code)=>{window.testCalls.push(['pair',address,code]);throw new Error('Pairing code expired.');}
+        pair:async(address,code)=>{window.testCalls.push(['pair',address,code]);if(code==='654321')return {message:'Paired'};throw new Error('Pairing code expired.');}
       };
     });
     await page.goto('file://'+path.resolve(__dirname,'../src/ui/index.html'));await page.waitForTimeout(100);
@@ -34,6 +34,13 @@ const out=path.resolve(__dirname,'../../test-results/desktop');fs.mkdirSync(out,
     await page.locator('#connectionDetails > summary').click();await page.locator('#pairDetails > summary').click();await page.locator('#pairAddress').fill('example-tv.local:37001');await page.locator('#pairCode').fill('123456');await page.locator('#pair').click();
     assert.equal(await page.locator('#pairCode').inputValue(),'');assert((await page.locator('#message').innerText()).includes('expired'));
     assert(await page.locator('#activity').evaluate(n=>n.classList.contains('error')));assert.deepEqual(errors,[]);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'pairCode');await page.locator('#pairCode').fill('654321');await page.locator('#pair').click();
+    await page.waitForFunction(()=>document.activeElement.id==='address');assert.equal(await page.locator('#pairDetails').getAttribute('open'),null);
+    for(const [state,hint] of [['offline','offline'],['no permissions','inaccessible'],['missing','no longer connected'],['unauthorized','debugging']]){
+      await page.evaluate(state=>{window.thuis.connect=async()=>state==='missing'?[]:[{serial:'example-tv.local:5555',state,model:'Test'}];},state);
+      await page.locator('#address').fill('example-tv.local');await page.locator('#connect').click();await page.waitForFunction(h=>document.querySelector('#message').textContent.includes(h),hint);
+      assert(await page.locator('#deviceCard').isHidden());
+    }
     await page.setViewportSize({width:900,height:680});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     fs.writeFileSync(path.join(out,'ui-results.json'),JSON.stringify({passed:true,scenarios:['Initial setup','Inspection','Installation','Explicit bridge opt-in','Display settings','Restore','Pair failure and cleared PIN','900px layout'],errors},null,2));console.log('8 desktop UI scenarios passed.');
   }finally{await browser.close();}

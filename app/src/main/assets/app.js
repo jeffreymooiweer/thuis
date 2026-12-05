@@ -181,12 +181,25 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
     else if (name !== 'onboarding') {
       const trigger = document.createElement('button');
       Object.assign(trigger.dataset, payload || {});
+      if (payload?.settingsParent === true) {
+        sheetFrames.length = 0;
+        sheetRestore = null;
+        sheetFrames.push({key:'native-settings',title:tr('Instellingen'),render:()=>resumeNative()});
+      }
       action(name, trigger);
     }
     homeTv?.resume();
     cinema?.resume();
     updateNativeBackdrop();
     return nativeSheet();
+  }
+  function focusNativePage(){
+    if(!nativeEntry||handingBack)return;
+    if(state.modal){if(!$('modal').contains(document.activeElement))focusModal();return;}
+    const view=$(state.view+'View');
+    if(!view||view.contains(document.activeElement))return;
+    if(state.view==='search')$('tvKeyboard')?.firstElementChild?.focus({preventScroll:true});
+    else focusContent();
   }
   function setView(view){
     if(nativeEntry&&!setup?.wizardActive&&['home','apps','library'].includes(view)){resumeNative(view);return;}
@@ -222,7 +235,7 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
   }
   // Settings remember render routes and focus identities, never form contents or credentials.
   function sheetPage(key,render,title,description){
-    if(!state.modal){sheetFrames.length=0;sheetRestore=null;}
+    if(!state.modal && sheetFrames[0]?.key!=='native-settings'){sheetFrames.length=0;sheetRestore=null;}
     else if(!activeSheet&&$('modal').classList.contains('details-modal')){const restore=discovery?.returnPoint()||browse?.returnPoint();if(restore){sheetFrames.length=0;sheetFrames.push({key:'return-to-title',render:restore,title:state.modal});}}
     const prior=sheetFrames[sheetFrames.length-1],index=sheetFrames.findIndex(f=>f.key===key);
     if(prior&&activeSheet&&sheetRestore!==prior){prior.focus={...document.activeElement?.dataset};prior.focusId=document.activeElement?.id||'';prior.scroll=$('modal').scrollTop;if(prior.key===key&&!sheetRestore)sheetRestore=prior;}
@@ -237,8 +250,10 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
     if(state.modal===tr("Plex koppelen"))request('cancelPin');
     sheetFrames.pop();const parent=sheetFrames[sheetFrames.length-1];sheetRestore=parent;parent.render();if(!activeSheet)sheetRestore=null;return true;
   }
-  function focusModal(prefer){const sheet=activeSheet&&sheetFrames[sheetFrames.length-1];setTimeout(()=>{
-    if(document.querySelector('.live-choice-scrim')||(sheet&&(!activeSheet||sheetFrames[sheetFrames.length-1]!==sheet)))return;
+  function focusModal(prefer){const sheet=activeSheet&&sheetFrames[sheetFrames.length-1],heading=$('modalTitle');setTimeout(()=>{
+    if(!state.modal||!heading?.isConnected||document.querySelector('.live-choice-scrim')||(sheet&&(!activeSheet||sheetFrames[sheetFrames.length-1]!==sheet)))return;
+    const editing=document.activeElement;
+    if(!prefer&&$('modal').contains(editing)&&editing.matches('input:not([type=checkbox]),textarea')&&visible(editing))return;
     const controls=[...$('modal').querySelectorAll('.focusable,input')].filter(visible),saved=sheetRestore===sheet?sheetRestore:null;
     const restored=saved&&controls.find(n=>saved.focusId?n.id===saved.focusId:Object.entries(saved.focus||{}).length&&Object.entries(saved.focus).every(([k,v])=>n.dataset[k]===v));
     const switched=restoreSwitch(controls);
@@ -470,6 +485,6 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
   if(!native){setup.load(setup.config);if(new URLSearchParams(location.search).has('empty')||new URLSearchParams(location.search).has('setup')){state.demo=false;state.apps=demoApps;renderAll();}else useDemo();applyVisualOptions();if(new URLSearchParams(location.search).has('startup'))startup();}
   setTimeout(()=>{if(!state.modal&&(!document.activeElement||document.activeElement===document.body))focusContent();},100);
   browse.liveManager.refresh();
-  window.__thuis={beginNativePage,openNativePage,suspendNativePage,store,homeLayout,homeTv,state,renderAll,navigate,useDemo,setup,browse,cinema,discovery,requests};
+  window.__thuis={beginNativePage,openNativePage,focusNativePage,suspendNativePage,store,homeLayout,homeTv,state,renderAll,navigate,useDemo,setup,browse,cinema,discovery,requests};
   if(native)request('ready');
 })();

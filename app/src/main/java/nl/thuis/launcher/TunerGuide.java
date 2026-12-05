@@ -25,9 +25,9 @@ final class TunerGuide {
     static final String FAILED="The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide.";
     static final String PARTIAL="Some tuner programmes could not be read. The available programme information is shown.";
     static final class Result {
-        final JSONArray programs=new JSONArray();int denied,failed,read,compatible;
-        String status(){return programs.length()>0?(denied+failed>0?"partial":"available"):denied>0?"restricted":failed>0?"error":"empty";}
-        String warning(){switch(status()){case"restricted":return DENIED;case"error":return FAILED;case"partial":return PARTIAL;case"empty":return EMPTY;default:return "";}}
+        final JSONArray programs=new JSONArray();int denied,failed,read,compatible; boolean incomplete; String linkWarning="";
+        String status(){return programs.length()>0?(denied+failed>0||incomplete?"partial":"available"):denied>0?"restricted":failed>0?"error":"empty";}
+        String warning(){if(!linkWarning.isEmpty())return linkWarning;switch(status()){case"restricted":return DENIED;case"error":return FAILED;case"partial":return PARTIAL;case"empty":return EMPTY;default:return "";}}
     }
     TunerGuide(ContentResolver resolver){this((uri,columns)->resolver.query(uri,columns,null,null,null));}
     TunerGuide(Query query){this.query=query;}

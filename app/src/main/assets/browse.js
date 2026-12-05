@@ -7,7 +7,7 @@ window.ThuisBrowse={create(ctx){
   const liveManager=ThuisLiveTv.create(ctx),TV=window.ThuisLiveText;
   const $=id=>document.getElementById(id),names=ThuisConfig.names,providers=ThuisConfig.providers,C=ThuisCore;
   const media=new Map(),pending=new Map(),lanes=new Map();let serial=0,lib=null,libStamp='',detail=null,detailTrail=[],detailEpoch=0,detailRestore=null,searchTimer,searchEpoch=0,searchReturn=null;
-  let searchState={query:'',filter:'all',provider:'all',items:[],catalogue:[],catalogNext:-1,catalogLoading:false,catalogNotice:'',errors:[],loading:0},live={provider:'all',offset:0,hours:0,tab:'guide',data:null,pages:{},categories:{},epoch:0,query:'',group:'',favoritesOnly:false};
+  let searchState={query:'',filter:'all',provider:'all',items:[],catalogue:[],debouncing:false,catalogNext:-1,catalogLoading:false,catalogNotice:'',errors:[],loading:0},live={provider:'all',offset:0,hours:0,tab:'guide',data:null,pages:{},categories:{},epoch:0,query:'',group:'',favoritesOnly:false};
   let watchlist=readStorage('thuis-watchlist',[]),history=readStorage('thuis-search-history',[]);
   if(!Array.isArray(watchlist))watchlist=[];watchlist=watchlist.filter(m=>m&&typeof m.id==='string'&&providers.includes(m.provider)).slice(0,200);
   if(!Array.isArray(history))history=[];history=history.filter(s=>typeof s==='string'&&s.length<=120).slice(0,8);
@@ -105,18 +105,21 @@ window.ThuisBrowse={create(ctx){
     const keys=zone('div','tv-keyboard','tvKeyboard');for(const ch of 'abcdefghijklmnopqrstuvwxyz1234567890')keys.append(button(ch,'browse:key',{key:ch},'keyboard-key'));column.append(keys);const controls=zone('div','keyboard-controls','keyboardControls');controls.append(button(tr("Spatie"),'browse:key',{key:' '},'keyboard-key'),button('⌫','browse:key',{key:'backspace'},'keyboard-key'),button(tr("Wissen"),'browse:key',{key:'clear'},'keyboard-key'));column.append(controls,button(tr('Ander toetsenbord'),'browse:systemKeyboard',{},'text-button system-keyboard'));
     const historyNode=zone('div','search-history','searchHistory');column.append(historyNode);root.append(column);const results=el('div','search-stage');results.dataset.navColumn='results';const tabs=zone('div','catalog-tabs','searchTabs');tabs.dataset.navBand='searchHeading';for(const [value,title]of [['all',tr("Alles")],['movie',tr("Films")],['series',tr("Series")],['episode',tr("Afleveringen")],['person',tr("Personen")],['app',tr("Apps")]])tabs.append(button(title,'browse:searchFilter',{value}));results.append(tabs);const statusNode=el('p','search-status');statusNode.id='searchStatus';statusNode.setAttribute('role','status');const grid=zone('div','search-grid','searchResults');const reset=button(tr("Wis filters"),'browse:resetSearch');reset.id='searchReset';reset.hidden=true;results.append(statusNode,reset,grid);root.append(results);renderHistory();}
   function renderHistory(){const root=$('searchHistory');if(!root)return;root.replaceChildren();for(const term of history)root.append(button('↶  '+term,'browse:history',{query:term}));if(history.length)root.append(button(tr("Zoekgeschiedenis wissen"),'browse:clearHistory'));}
-  function searchChanged(value){searchState.query=value.slice(0,120);$('searchInput').value=searchState.query;clearTimeout(searchTimer);searchEpoch++;for(const p of providers)stale('search-'+p);ctx.discovery()?.cancelSearch();searchState.items=[];searchState.catalogue=[];searchState.catalogNext=-1;searchState.catalogLoading=false;searchState.catalogNotice='';searchState.errors=[];searchState.loading=0;paintSearch();if(searchState.query.trim())searchTimer=setTimeout(runSearch,450);}
+  function searchChanged(value){searchState.query=value.slice(0,120);$('searchInput').value=searchState.query;clearTimeout(searchTimer);searchEpoch++;for(const p of providers)stale('search-'+p);ctx.discovery()?.cancelSearch();searchState.items=[];searchState.catalogue=[];searchState.catalogNext=-1;searchState.catalogLoading=false;searchState.catalogNotice='';searchState.errors=[];searchState.loading=0;
+    searchState.debouncing=!!searchState.query.trim() && searchState.filter!=='app';paintSearch();
+    if(searchState.debouncing)searchTimer=setTimeout(runSearch,250);
+  }
   function catalogueSearch(page=1){if(searchState.catalogLoading)return;const term=searchState.query.trim(),epoch=searchEpoch;if(term.length<2||!['all','catalogue'].includes(searchState.provider))return;searchState.catalogLoading=true;paintSearch();ctx.discovery()?.search(term,page,data=>{if(epoch!==searchEpoch)return;searchState.catalogLoading=false;if(data.error){searchState.errors.push(tr("Catalogus"));searchState.catalogNotice=data.error;}else{searchState.catalogue=page>1?C.unique([...searchState.catalogue,...data.items||[]]):data.items||[];searchState.catalogNext=data.next??-1;searchState.catalogNotice=data.unconfigured?(data.mode==='off'?tr("Zoeken in de catalogus staat uit. Je ziet alleen je bibliotheken."):tr("Koppel een catalogus om films, series en personen buiten je bibliotheken te vinden.")):data.limited?tr("Ombi geeft een beperkt aantal resultaten terug. Verfijn je zoekopdracht voor gerichtere resultaten."):'';}paintSearch();});}
-  function runSearch(){const term=searchState.query.trim(),epoch=searchEpoch;if(!term)return;const sources=connected().filter(p=>searchState.provider==='all'||searchState.provider===p);if(!native||state.demo){searchState.items=C.unique([...state.recent,...state.continuing]).filter(m=>[m.title,m.subtitle,...m.genres||[]].join(' ').toLowerCase().includes(term.toLowerCase()));paintSearch();catalogueSearch();return;}
+  function runSearch(){searchState.debouncing=false;const term=searchState.query.trim(),epoch=searchEpoch;if(!term)return;const sources=connected().filter(p=>searchState.provider==='all'||searchState.provider===p);if(!native||state.demo){searchState.items=C.unique([...state.recent,...state.continuing]).filter(m=>[m.title,m.subtitle,...m.genres||[]].join(' ').toLowerCase().includes(term.toLowerCase()));paintSearch();catalogueSearch();return;}
     searchState.loading=sources.length;paintSearch();catalogueSearch();for(const p of sources)query(p,'search',{query:term,libraryIds:setup.layout().libraries[p]||[]},'search-'+p,data=>{if(epoch!==searchEpoch)return;searchState.loading--;if(data.error)searchState.errors.push(names[p]);else {const selected=setup.layout().libraries[p];searchState.items=C.unique([...searchState.items,...(data.items||[]).filter(m=>!selected?.length||selected.includes(m.libraryId))]);}paintSearch();});}
   function paintSearch(){if(!$('searchResults'))return;const results=$('searchResults'),current=saveFocus(results),focused=results.contains(document.activeElement),q=searchState.query.trim().toLowerCase();let items=searchState.items;
     if(!q)items=C.unique([...state.continuing,...state.recent]).slice(0,12);
     items=items.filter(m=>searchState.provider==='all'||(m.provider||'plex')===searchState.provider);
     const merged=ThuisSearchModel.merge(items,['all','catalogue'].includes(searchState.provider)?searchState.catalogue:[]),type=m=>['show','series','season','tv'].includes(m.type)?'series':m.type;
-    const list=merged.filter(m=>searchState.filter==='all'||type(m)===searchState.filter),apps=state.apps.filter(a=>!setup.layout().hiddenApps.includes(a.package)&&(!q||a.name.toLowerCase().includes(q)));
+    const list=merged.filter(m=>searchState.filter==='all'||type(m)===searchState.filter),apps=state.apps.filter(a=>q?a.name.toLowerCase().includes(q):!setup.layout().hiddenApps.includes(a.package));
     results.replaceChildren();remember(list);ctx.discovery()?.remember(list);for(const m of list){if(m.catalogKey){results.append(ctx.discovery().tile(m));continue;}const b=button('','media',{id:m.id,key:ThuisSearchModel.key(m)},'search-result');if(m.posterArt||m.art||m.thumb)b.append(img(m.type==='episode'?(m.thumb||m.cardArt||m.art):(m.posterArt||m.art||m.thumb)));else b.append(el('div','search-image-placeholder','▷'));const copy=el('div');copy.append(el('strong','',m.type==='episode'?m.itemTitle||m.title:m.title),el('span','',[m.subtitle,m.year].filter(Boolean).join(' · ')),el('small','',(m.libraryCopies||[m]).map(m=>names[m.provider||'plex']).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')));b.append(copy);results.append(b);}
     if(searchState.provider==='all'&&['all','app'].includes(searchState.filter))for(const a of (q?apps:apps.slice(0,4))){const b=button('','app',{package:a.package},'search-result app-result');if(a.icon)b.append(img(a.icon));else b.append(el('div','search-image-placeholder',a.name.slice(0,1)));const copy=el('div');copy.append(el('strong','',a.name),el('span','',tr("App")));b.append(copy);results.append(b);}
-    const n=list.length+(searchState.provider==='all'&&['all','app'].includes(searchState.filter)?(q?apps.length:Math.min(apps.length,4)):0),loading=searchState.loading||searchState.catalogLoading;
+    const n=list.length+(searchState.provider==='all'&&['all','app'].includes(searchState.filter)?(q?apps.length:Math.min(apps.length,4)):0),loading=searchState.filter!=='app'&&(searchState.debouncing||searchState.loading||searchState.catalogLoading);
     $('searchStatus').textContent=loading?tr("Bibliotheken en catalogus doorzoeken…"):!q?tr("Zoek een titel, acteur, regisseur of app"):tr("{0} resultaten{1}", n, searchState.errors.length?' · '+tr('{0} niet beschikbaar',[...new Set(searchState.errors)].join(', ')):'');
     $('searchTabs').querySelectorAll('button').forEach(b=>{const selected=b.dataset.value===searchState.filter;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});const filtered=searchState.provider!=='all'||searchState.filter!=='all';$('searchReset').hidden=!filtered;if(filtered)$('searchStatus').textContent+=' · '+(searchState.provider==='catalogue'?tr("Buiten je bibliotheken"):names[searchState.provider]||tr("Alle bronnen"))+(['all'].includes(searchState.filter)?'':' · '+({movie:tr("Films"),series:tr("Series"),episode:tr("Afleveringen"),person:tr("Personen"),app:tr("Apps")})[searchState.filter]);
     if(searchState.catalogNext>=0) {const more=button(tr("Meer catalogusresultaten"),'browse:catalogueMore',{},'load-more');more.disabled=searchState.catalogLoading;results.append(more);}
@@ -139,7 +142,9 @@ window.ThuisBrowse={create(ctx){
     const time=zone('div','live-time-controls','liveTime');time.append(button(tr("‹ Eerder"),'browse:liveEarlier'),button(tr("Nu"),'browse:liveNow'),button(tr("Later ›"),'browse:liveLater'));context.append(time);root.append(context);
     const copy=el('div','live-copy');copy.id='liveCopy';copy.append(el('h1','',tr("Wat wil je kijken?")),el('p','',tr("Kies een zender of programma in de gids.")));root.append(copy,zone('div','guide-scroll','guideBody'));
   }
-  const clock=t=>new Intl.DateTimeFormat(globalThis.ThuisI18n?.formatLocale||'nl-NL',{hour:'2-digit',minute:'2-digit'}).format(new Date(t));
+  const guideLocale=globalThis.ThuisI18n?.formatLocale||'nl-NL';
+  const clock=new Intl.DateTimeFormat(guideLocale,{hour:'2-digit',minute:'2-digit'}).format;
+  const guideDate=new Intl.DateTimeFormat(guideLocale,{weekday:'short',day:'numeric',month:'short'}).format;
   function guideSources(){return liveManager.options().filter(s=>live.provider==='all'||s.id===live.provider);}
   function scheduleGuide(){clearTimeout(guideTimer);guideTimer=setTimeout(pumpGuide,90);}
   function paintCombined(){live.data=ThuisGuide.select(ThuisGuide.merge(live.pages),liveManager.config(),{query:live.query,group:live.group,favoritesOnly:live.favoritesOnly});const pages=Object.values(live.pages),usablePages=pages.filter(p=>!p.needsPermission&&!p.openSystem);live.data.message=[...new Set((usablePages.length?usablePages:pages).map(p=>p.message||'').filter(Boolean))].join(' ');live.offset=0;preserveFocus(paintLive);}
@@ -148,13 +153,19 @@ window.ThuisBrowse={create(ctx){
     if(!native||state.demo){live.data={channels:[],programs:[],message:tr("Voeg een tv-bron toe om je gids te vullen.")};paintLive();return;}
     for(const source of guideSources())live.pages[source.id]={sourceName:source.name,channels:[],programs:[],next:0,total:0,refresh};live.loading=guideSources().length>0;paintCombined();scheduleGuide();
   }
-  function needsChannelIndex(source){const page=live.pages[source.id];if(!page?.channels.length)return true;
+  function needsChannelIndex(source){const page=live.pages[source.id];if(!page?.channels.length||page.rescan)return true;
     if(live.query||live.group||live.favoritesOnly||live.tab==='sports')return true;
     if(!guideRows.length)return true;const last=visibleGuide.at(-1);return !last||guideRows.findIndex(r=>r.key===last.key)>=guideRows.length-6;
   }
   function pumpGuide(){if(state.view!=='live'||document.hidden)return;const epoch=live.epoch;
-    if(!indexBusy){const source=guideSources().find(s=>live.pages[s.id]?.next>=0&&!live.pages[s.id].indexError&&needsChannelIndex(s));if(source){const page=live.pages[source.id],offset=page.next;indexBusy=true;query(source.id,'live',{offset,limit:48,indexOnly:true,incremental:true,hours:live.hours,refresh:!!page.refresh&&offset===0,categoryId:live.categories[source.id]||''},'live-index-'+source.id,data=>{
-      if(epoch!==live.epoch)return;indexBusy=false;if(data.error){page.indexError=data.error;page.warning=data.error;}else{const next=Number.isInteger(data.next)?data.next:-1;data.next=next;if(next>=0&&next<=offset){data.next=-1;data.warning=tr("De bron geeft dezelfde zenders terug. Vernieuw de gids om het opnieuw te proberen.");}live.pages[source.id]=ThuisGuide.append(page,{...data,sourceName:source.name,refresh:false});const loaded=Object.values(live.pages).reduce((n,p)=>n+p.channels.length,0);if(live.pages[source.id].channels.length>=20000||loaded>=50000){live.pages[source.id].next=-1;live.pages[source.id].warning=tr("Het maximumaantal zenders is bereikt. Kies een kleiner land of een andere bron.");}if(data.programs?.length)for(const c of data.channels||[])guideChecked.set(source.id+'|'+c.id,Date.now());}
+    if(!indexBusy){const source=guideSources().find(s=>live.pages[s.id]?.next>=0&&!live.pages[s.id].indexError&&needsChannelIndex(s));if(source){const page=live.pages[source.id],offset=page.next,rescan=page.rescan;indexBusy=true;query(source.id,'live',{offset,limit:48,indexOnly:true,incremental:true,hours:live.hours,refresh:!!page.refresh&&offset===0,categoryId:live.categories[source.id]||''},'live-index-'+source.id,data=>{
+      if(epoch!==live.epoch)return;indexBusy=false;if(rescan!==page.rescan){scheduleGuide();return;}if(data.error){page.indexError=data.error;page.warning=data.error;}else{const next=Number.isInteger(data.next)?data.next:-1;data.next=next;if(next>=0&&next<=offset){data.next=-1;data.warning=tr("De bron geeft dezelfde zenders terug. Vernieuw de gids om het opnieuw te proberen.");}if(rescan){
+        for(const c of data.channels||[])rescan.seen.add(c.id);
+        if(data.next<0||rescan.seen.size>=rescan.target){
+          data.removedChannels=page.channels.filter(c=>!rescan.seen.has(c.id)).map(c=>c.id);page.rescan=null;
+        }
+      }
+      live.pages[source.id]=ThuisGuide.append(page,{...data,sourceName:source.name,refresh:false});const loaded=Object.values(live.pages).reduce((n,p)=>n+p.channels.length,0);if(live.pages[source.id].channels.length>=20000||loaded>=50000){live.pages[source.id].next=-1;live.pages[source.id].warning=tr("Het maximumaantal zenders is bereikt. Kies een kleiner land of een andere bron.");}if(data.programs?.length)for(const c of data.channels||[])guideChecked.set(source.id+'|'+c.id,Date.now());}
       live.loading=Object.values(live.pages).every(p=>!p.channels.length&&!p.indexError)&&Object.values(live.pages).some(p=>p.next>=0);paintCombined();scheduleGuide();});}}
     if(epgBusy)return;const all=ThuisGuide.select(ThuisGuide.merge(live.pages),liveManager.config()),byId=new Map(all.channels.map(c=>[c.id,c]));let wanted=visibleGuide.flatMap(r=>r.channel?[r.channel]:r.status?r.channels:[]).map(c=>byId.get(c.id)).filter(Boolean);
     if(live.tab==='sports'||live.query){const info=ThuisSports.classify(all.channels,liveManager.config());wanted=wanted.concat(all.channels.filter(c=>live.query||info.get(c.id).sports));}
@@ -162,15 +173,19 @@ window.ThuisBrowse={create(ctx){
     const sourceId=wanted[0].sourceId,batch=wanted.filter(c=>c.sourceId===sourceId).slice(0,12);epgBusy=true;for(const c of batch)guideChecked.set(sourceId+'|'+(c.nativeId||c.id),time);
     query(sourceId,'live',{offset:0,limit:24,channelIds:batch.map(c=>c.nativeId||c.id),hours:live.hours,categoryId:live.categories[sourceId]||''},'live-programs-'+sourceId,data=>{
       if(epoch!==live.epoch)return;epgBusy=false;const page=live.pages[sourceId];if(!page)return;if(data.error||data.warning){page.guideWarning=data.error||data.warning;for(const c of batch)guideChecked.set(sourceId+'|'+(c.nativeId||c.id),Date.now()-270000);}else page.guideWarning='';
-      if(sourceId.startsWith('tuner_')){page.guideStatus=data.guideStatus||'';page.openSystem=!!data.openSystem;}
-      if(!data.error){const updated=ThuisGuide.append(page,{programs:data.programs||[]});page.programs=updated.programs.slice(-12000);}
+      if(sourceId.startsWith('tuner_')){page.guideStatus=data.guideStatus||'';page.hasSystemGuide=!!data.hasSystemGuide;page.openSystem=!!data.openSystem;}
+      if(!data.error){
+        if(sourceId.startsWith('tuner_') && data.guideStatus && data.guideStatus!=='error' && data.guideStatus!=='partial'){
+          const ids=new Set(batch.map(c=>c.nativeId||c.id));page.programs=page.programs.filter(p=>!ids.has(p.channel)||p.end<=data.start||p.start>=data.end);
+        }
+        const updated=ThuisGuide.append(page,{programs:data.programs||[]});page.programs=updated.programs.slice(-12000);}
       paintCombined();scheduleGuide();
     });
   }
   function tunerListingsChanged(change={}){
     for(const [id,page] of Object.entries(live.pages))if(id.startsWith('tuner_')){
       for(const key of guideChecked.keys())if(key.startsWith(id+'|'))guideChecked.delete(key);
-      if(change.channels){page.next=0;page.indexError='';}
+      if(change.channels){page.next=0;page.indexError='';page.rescan={seen:new Set(),target:page.channels.length};}
     }
     if(state.view==='live')scheduleGuide();
   }
@@ -211,14 +226,20 @@ window.ThuisBrowse={create(ctx){
     // Programmes can change without changing row identity; the virtual view preserves the selected button.
     for(const r of guideRows)r.signature=JSON.stringify([live.tab,r.channel||r.title,r.status,r.program,r.channels?.length,r.networks?.map(n=>[n.bundle,n.channels.length,n.channels[0]?.logo]),r.channel&&(d.byChannel?.get(r.channel.id)||[])]);
     if(!guideWindow||guideMode!==live.tab){guideWindow?.destroy();guideMode=live.tab;guideHeader=el('div','guide-timebar');guideFooter=el('div','guide-load-status');guideFooter.setAttribute('role','status');guideWindow=ThuisGuideWindow.create({root,render:renderGuideRow,header:guideHeader,footer:guideFooter,onBoundary(key){const target=key==='ArrowUp'?(usable(guideReturn)?guideReturn:$('liveTabs').querySelector('.selected')):[...guideFooter.querySelectorAll('.focusable')].find(usable);target?.focus({preventScroll:true});},onVisible(rows){visibleGuide=rows;scheduleGuide();}});guideReset=true;}
-    const start=Math.floor((d.start||Date.now())/1800000)*1800000;guideHeader.replaceChildren();guideHeader.hidden=live.tab==='sports';if(live.tab==='guide'){guideHeader.append(el('span','',new Intl.DateTimeFormat(globalThis.ThuisI18n?.formatLocale||'nl-NL',{weekday:'short',day:'numeric',month:'short'}).format(new Date(start))));const cells=el('div','guide-timecells');for(let i=0;i<6;i++)cells.append(el('span','',clock(start+i*1800000)));guideHeader.append(cells);}else{guideHeader.append(el('span','',''),el('span','',live.tab==='sports'?tr("Nu · Straks · Programma onbekend"):tr("Je zenders")));}
+    const start=Math.floor((d.start||Date.now())/1800000)*1800000;guideHeader.replaceChildren();guideHeader.hidden=live.tab==='sports';if(live.tab==='guide'){guideHeader.append(el('span','',guideDate(start)));const cells=el('div','guide-timecells');for(let i=0;i<6;i++)cells.append(el('span','',clock(start+i*1800000)));guideHeader.append(cells);}else{guideHeader.append(el('span','',''),el('span','',live.tab==='sports'?tr("Nu · Straks · Programma onbekend"):tr("Je zenders")));}
     const pages=Object.values(live.pages),count=pages.reduce((n,p)=>n+(p.channels?.length||0),0),total=pages.reduce((n,p)=>n+(p.total||0),0),loading=indexBusy,warning=pages.map(p=>p.indexError||p.guideWarning||p.warning).filter(Boolean);
-    guideFooter.replaceChildren(el('span','',loading?tr("Zenders laden · {0}{1}", count, total?' / '+total:''):live.tab==='sports'?tr('{0} programmes · {1} networks',sportResult?.rows.filter(r=>r.status!=='unknown').length||0,sportNetworks.size):tr("{0} zenders · meer zenders laden tijdens het scrollen", count)));
+    let status;
+    if(loading)status=tr("Zenders laden · {0}{1}",count,total?' / '+total:'');
+    else if(live.tab==='sports')status=tr('{0} programmes · {1} networks',sportResult?.rows.filter(r=>r.status!=='unknown').length||0,sportNetworks.size);
+    else if(pages.some(page=>page.next>=0&&!page.indexError))status=tr("{0} zenders · meer zenders laden tijdens het scrollen",count);
+    else if(count)status=tr('Zenders')+' · '+count;
+    guideFooter.replaceChildren();
+    if(status)guideFooter.append(el('span','',status));
     if(!guideRows.length){guideFooter.prepend(el('p','',live.loading?tr("Je zenders laden…"):d.message||(live.favoritesOnly?tr("Je hebt nog geen favorieten in deze selectie. Open een zender en kies Bewaar favoriet."):(live.query||live.group||live.tab==='sports')?tr("Nog geen resultaten in de geladen gids."):guideSources().length?tr("Deze bron deelt nog geen zenders. Controleer de broninstellingen."):tr("Voeg een bron toe om televisie te kijken."))));if(!live.loading){if(live.query||live.group||live.favoritesOnly||live.tab==='sports')guideFooter.append(button(tr("Alle zenders tonen"),'browse:showAllChannels'));else if(!guideSources().length)guideFooter.append(button(tr("Bron toevoegen"),'live:addMenu'));}}
     const attention=pages.filter(p=>p.needsPermission||(p.openSystem&&!p.guideStatus)).length;
     if(attention)guideFooter.append(button(tr('Manage TV sources'),'liveSettings'));
     const tunerIssue=Object.entries(live.pages).find(([id,p])=>id.startsWith('tuner_')&&p.guideWarning);
-    if(tunerIssue)guideFooter.append(button(tr('Open TV app'),'browse:openSystem',{sourceId:tunerIssue[0]}));
+    if(tunerIssue)guideFooter.append(button(tunerIssue[1].hasSystemGuide?tr('Open TV guide'):tr('Open TV app'),'browse:openSystem',{sourceId:tunerIssue[0]}),button(tr('Additional guide'),'live:tunerGuide',{id:tunerIssue[0],fromGuide:'true'}));
     if(warning.length){const note=el('span','catalog-warning',tunerIssue?TV.message(tunerIssue[1].guideWarning):tr('Some programme information is unavailable.'));note.title=[...new Set(warning)].map(w=>TV.message(w)).join(' ');guideFooter.append(note,button(tr("Opnieuw proberen"),'browse:liveReload'));}
     guideWindow.update(guideRows,innerWidth*(live.tab==='guide'?.049:.065),guideReset);guideReset=false;
   }
@@ -227,6 +248,7 @@ window.ThuisBrowse={create(ctx){
   setInterval(()=>{if(state.view==='live'&&!document.hidden){paintCombined();scheduleGuide();}},60000);
   function programPreview(p,ch){const root=$('liveCopy');root.replaceChildren(el('h1','',p.title),el('div','live-meta',ch.title+' · '+clock(p.start)+' – '+clock(p.end)),el('p','',p.summary||p.subtitle||''));}
   function program(id,channel,back=null){const all=ThuisGuide.merge(live.pages),p=all.programs?.find(x=>x.id===id),ch=all.channels?.find(c=>c.id===(p?.channel||channel));if(!ch)return;programmeContext={id,channel:ch.id,back};const m=liveDialog(p?.title||ch.title||tr("Live tv"),[ch.title,p?clock(p.start)+' – '+clock(p.end):''].filter(Boolean).join(' · '),back);m.classList.add('live-programme');m.append(el('p','live-programme-summary',p?.summary||tr("Voor dit programma is geen beschrijving beschikbaar.")));
+    if(p?.guideSource)m.append(el('p','setup-note',tr('Guide from {0}',p.guideSource)));
     const channelSource=ch.sourceId||live.provider,upcoming=p?.start>Date.now(),ended=p?.end<=Date.now();if(upcoming||ended)m.append(el('p','setup-note',upcoming?tr("Dit programma begint later. Je kunt nu wel live naar deze zender kijken."):tr("Dit programma is afgelopen. Je kunt live naar deze zender kijken.")));
     if(liveManager.own(channelSource)){if(ch.canPlay)m.append(settingButton(tr("Nu kijken"),upcoming||ended?tr("Live naar {0}", ch.title):tr("Afspelen in Thuis"),'browse:playLive',{id:ch.nativeId||ch.id,sourceId:channelSource,categoryId:ch.categoryId||''}));else m.append(el('p','setup-note',ch.drm?tr("Deze bron ondersteunt de beveiligde weergave van deze zender niet."):tr("Deze zender kan niet rechtstreeks worden afgespeeld.")));}
     else m.append(settingButton(tr("Openen: {0}", liveManager.name(channelSource)),tr("Kies de zender in de app van deze dienst"),'browse:openLiveApp',{provider:channelSource}));
@@ -271,7 +293,7 @@ window.ThuisBrowse={create(ctx){
       case'browse:cast':case'browse:versions':{const m=item(d.id)||detail,root=modal(action.endsWith('cast')?tr("Cast en makers"):tr("Media-informatie"),m.title);const lines=action.endsWith('cast')?(m.cast||[]).map(a=>a.name+(a.role?' · '+ThuisText.credit(a.role):'')):m.versions||[];for(const line of lines)root.append(el('p','',line));if(!lines.length)root.append(el('p','',tr("Je mediadienst heeft hiervoor geen informatie aangeleverd.")));root.append(button(tr("Terug naar titel"),'browse:detailReturn',{id:m.id}));focusModal();break;}
       case'browse:key':{let text=searchState.query;if(d.key==='clear')text='';else if(d.key==='backspace')text=[...text].slice(0,-1).join('');else text+=d.key;searchChanged(text);break;}
       case'browse:history':searchChanged(d.query);break;case'browse:clearHistory':history=[];saveStorage('thuis-search-history',history);renderHistory();$('tvKeyboard').firstChild.focus({preventScroll:true});break;
-      case'browse:searchFilter':searchState.filter=d.value;paintSearch();break;case'browse:searchSources':searchSources();break;
+      case'browse:searchFilter':{const wasApps=searchState.filter==='app';searchState.filter=d.value;if(d.value==='app')searchState.provider='all';if(wasApps||d.value==='app')searchChanged(searchState.query);else paintSearch();break;}case'browse:searchSources':searchSources();break;
       case'browse:setSearchSource':searchState.provider=d.provider;closeModal();searchChanged(searchState.query);break;
       case'browse:systemKeyboard':if(state.modal)closeModal();$('searchInput').inputMode='search';$('searchInput').focus();if(native)request('showKeyboard');break;
       case'browse:resetSearch':searchState.provider='all';searchState.filter='all';searchChanged(searchState.query);$('searchInput').focus();break;case'browse:searchRetry':searchChanged(searchState.query);break;case'browse:catalogueMore':if(searchState.catalogNext>=0)catalogueSearch(searchState.catalogNext);break;
@@ -302,7 +324,7 @@ window.ThuisBrowse={create(ctx){
       case'browse:playLive':{const data=ThuisGuide.select(ThuisGuide.merge(live.pages),liveManager.config()),skip=new Set(ThuisSports.zapExcluded(data,liveManager.config()));request('playLive',{sourceId:d.sourceId||live.provider,channelId:d.id,categoryId:d.categoryId||'',skipChannels:data.channels.filter(c=>c.sourceId===(d.sourceId||live.provider)&&skip.has(c.id)).map(c=>c.nativeId||c.id).slice(0,4000)});}if(!native)toast(tr("Live tv wordt op de televisie geopend."));break;
       case'browse:streams':liveManager.streams({id:d.sourceId,channelId:d.id,categoryId:d.categoryId||''},()=>channelOptions(d.channel));break;
       case'browse:favorite':liveManager.setFavorite(live.data?.channels?.find(c=>c.id===d.id)||d.id);program(d.program,d.id);break;
-      case'browse:openSystem':request('openSystemTv',{sourceId:d.sourceId||live.provider});break;
+      case'browse:openSystem':request(live.pages[d.sourceId]?.hasSystemGuide?'openSystemGuide':'openSystemTv',{sourceId:d.sourceId||live.provider});break;
       case'browse:liveEarlier':live.hours=Math.max(0,live.hours-3);loadLive();break;
       case'browse:liveLater':live.hours=Math.min(48,live.hours+3);loadLive();break;
       case'browse:liveNow':live.hours=0;loadLive();break;
@@ -359,6 +381,6 @@ window.ThuisBrowse={create(ctx){
     }
     return false;
   }
-  liveManager.onChange(refresh=>{if(refresh===true)live.categories={};if(state.view!=='live')return;const options=liveManager.options();if(live.provider!=='all'&&!options.some(s=>s.id===live.provider)){live.provider='all';live.offset=0;loadLive();}else if(refresh||(live.provider==='all'&&options.map(s=>s.id).sort().join('|')!==Object.keys(live.pages).sort().join('|')))loadLive(!!refresh);else paintCombined();});
+  liveManager.onChange(refresh=>{if(refresh==='tunerGuide'){tunerListingsChanged();ctx.homeTv?.()?.refresh?.(true);return;}if(refresh===true)live.categories={};if(state.view!=='live')return;const options=liveManager.options();if(live.provider!=='all'&&!options.some(s=>s.id===live.provider)){live.provider='all';live.offset=0;loadLive();}else if(refresh||(live.provider==='all'&&options.map(s=>s.id).sort().join('|')!==Object.keys(live.pages).sort().join('|')))loadLive(!!refresh);else paintCombined();});
   return{tunerListingsChanged,returnPoint,connected,rememberSearch,refreshSearch(){if(state.view==='search')searchChanged(searchState.query);},liveManager,handle,receive,refreshLibrary,item,details,back,navigate,query,openLibrary,search,openLive,get library(){return lib;},get live(){return live;},get guideWindow(){return guideWindow;},get searchState(){return searchState;}};
 }};

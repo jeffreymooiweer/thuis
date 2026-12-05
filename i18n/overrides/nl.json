@@ -852,5 +852,17 @@
   "Connect services and personalise your home screen step by step": "Koppel diensten en richt je startscherm stap voor stap in",
   "Back to setup": "Terug naar instellen",
   "Connect HDHomeRun or TVHeadend on your home network.": "Koppel HDHomeRun of TVHeadend in je thuisnetwerk.",
-  "Choose the details supplied by your provider.": "Kies de gegevens die je van je aanbieder hebt gekregen."
+  "Choose the details supplied by your provider.": "Kies de gegevens die je van je aanbieder hebt gekregen.",
+  "Digital TV supplies the guide when your TV shares it. A linked guide can fill gaps while you watch through the tuner.": "Thuis gebruikt de gids die je tv deelt. Een gekoppelde gids kan de ontbrekende programma’s aanvullen terwijl je via de tuner kijkt.",
+  "Digital TV only": "Alleen digitale tv",
+  "Additional guide": "Aanvullende gids",
+  "To fill gaps, connect an IPTV account or a playlist with an XMLTV guide in Live TV settings.": "Koppel bij de live-tv-instellingen een IPTV-account of een afspeellijst met een XMLTV-gids om ontbrekende programma’s aan te vullen.",
+  "Match channels": "Zenders koppelen",
+  "Choose a guide station if its name differs from the digital channel.": "Kies de bijbehorende gidszender als de namen van elkaar verschillen.",
+  "Choose the station that carries the same programmes.": "Kies de gidszender die dezelfde programma’s uitzendt.",
+  "Choose a digital channel.": "Kies een digitale zender.",
+  "No matching station": "Geen gidszender gekoppeld",
+  "Open TV guide": "Tv-gids openen",
+  "Guide from {0}": "Gids van {0}",
+  "The linked guide could not be read. Check the guide source.": "De gekoppelde gids is niet bereikbaar. Controleer de gidsbron."
 }

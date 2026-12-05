@@ -19,7 +19,7 @@ if not env.get('THUIS_PREVIEW_URL'):
  for _ in range(50):
   try:urllib.request.urlopen(env['THUIS_PREVIEW_URL'],timeout=1).close();break
   except OSError:time.sleep(.1)
-files=a.tests or ['i18n','store','navigation','usability','dutch-ui','setup','onboarding','browse','discovery','xtream','lineups','variants','live-tv','live-ux','home-cinema','preview-fade','intro-local','single-layout','visual-polish','title-logos','requests','combined-guide','continuous-guide','native-handoff','desktop-ui','desktop-management']
+files=a.tests or ['i18n','store','navigation','usability','dutch-ui','setup','onboarding','browse','discovery','xtream','lineups','variants','live-tv','live-ux','home-cinema','preview-fade','intro-local','single-layout','visual-polish','title-logos','requests','combined-guide','continuous-guide','tuner-guide','native-handoff','desktop-ui','desktop-management']
 out=ROOT/'test-results/browser';out.mkdir(parents=True,exist_ok=True);failed=[]
 try:
  for name in files:

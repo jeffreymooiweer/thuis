@@ -39,6 +39,14 @@ const { chromium } = require('../desktop/node_modules/playwright');
       await page.evaluate(([key, data])=>window.__thuis.openNativePage(key,data),[name,payload]);
       return page;
     }
+    for(const [route,header] of [['live','#navLive'],['search','#navSearch']]){
+      const page=await scene(route);
+      await page.locator(header).focus();await page.evaluate(()=>__thuis.focusNativePage());
+      assert(await page.locator(':focus').evaluate(n=>!!n.closest('main')&&!n.closest('#sideNav')));
+      assert(!(await page.locator('#screen').evaluate(n=>n.classList.contains('nav-open'))));
+      await page.keyboard.press('Escape');await page.waitForFunction(()=>calls.some(c=>c.name==='nativeHome'));
+      await page.close();
+    }
     const detail=await scene('nativeDetail',{id:'plex:42',provider:'plex',nativeId:'42',title:'Proeffilm',type:'movie',year:2022});
     await detail.locator('#modal.details-modal').waitFor();
     assert((await detail.locator('#modal').innerText()).includes('Proeffilm'));
@@ -80,6 +88,18 @@ const { chromium } = require('../desktop/node_modules/playwright');
       await settings.waitForFunction(n=>calls.filter(c=>c.name==='nativeHome').length===n,++returns);
     }
     await settings.close();
+
+    const child=await scene('helpSettings',{settingsParent:true});
+    const parent=child.locator('#modal [data-action=sheetBack]');
+    assert.equal(await parent.getAttribute('aria-label'),'Terug naar Instellingen');
+    await child.locator('#modal [data-action=about]').click();
+    await child.keyboard.press('Escape');
+    assert(await child.locator('#modal [data-action=about]').isVisible());
+    assert.equal(await child.evaluate(()=>calls.some(c=>c.name==='nativeHome')),false);
+    await parent.focus();
+    await child.keyboard.press('Enter');
+    await child.waitForFunction(()=>calls.some(c=>c.name==='nativeHome' && !c.value.screen));
+    await child.close();
 
     const guide=await scene('live');
     await guide.locator('#liveView').waitFor();

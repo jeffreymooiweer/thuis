@@ -12,11 +12,20 @@ final class XmlTvGuide {
     private static final long MAX_XML=128L*1024*1024,MAX_FILE=20L*1024*1024,MAX_AGE=7L*86400000;
     private final File file;private final LiveTvDiskCache.Codec codec;
     private final LinkedHashMap<String,JSONArray> schedules=new LinkedHashMap<>(16,.75f,true);
+    private XmlTvStations stations;
     private long attempted,parsedAt;volatile long updated;volatile String warning="";
     XmlTvGuide(File directory,String scope,LiveTvDiskCache.Codec codec){directory.mkdirs();file=new File(directory,LiveTvData.hash(scope)+".epg");this.codec=codec;updated=file.lastModified();}
-    synchronized void invalidate(){attempted=0;updated=0;parsedAt=0;schedules.clear();}
+    synchronized void invalidate(){attempted=0;updated=0;parsedAt=0;stations=null;schedules.clear();}
     synchronized void remove(){file.delete();invalidate();}
     synchronized JSONArray guide(List<LiveTvData.Channel> channels,long refresh,boolean force,Download download)throws Exception {
+        return guide(channels,refresh,force,download,false);
+    }
+    synchronized XmlTvStations stations(long refresh, Download download) throws Exception {
+        guide(Collections.emptyList(),refresh,false,download,true);
+        if(stations==null || !file.exists() || System.currentTimeMillis()-file.lastModified()>MAX_AGE)throw new IOException("The programme guide is unavailable. Check the guide address and source settings.");
+        return stations;
+    }
+    private JSONArray guide(List<LiveTvData.Channel> channels,long refresh,boolean force,Download download,boolean needStations)throws Exception {
         long now=System.currentTimeMillis();boolean stale=now-updated>=refresh,fetch=(force||stale||!file.exists())&&now-attempted>=30000;
         if(now-parsedAt>3600000){schedules.clear();parsedAt=now;}
         List<LiveTvData.Channel> wanted=new ArrayList<>();for(LiveTvData.Channel c:channels)if(wanted.size()<192&&(fetch||!schedules.containsKey(c.id)))wanted.add(c);
@@ -27,15 +36,19 @@ final class XmlTvGuide {
                     public int read(byte[] b,int o,int l)throws IOException{int n=in.read(b,o,l);if(n>0)packed.write(b,o,n);return n;}
                     public void close(){} // The download and compressor are owned by this transaction.
                 };
-                JSONArray rows=LiveTvData.xmltv(tee,wanted,now-64800000,now+219600000);
+                XmlTvStations index=needStations?new XmlTvStations():null;
+                JSONArray rows=LiveTvData.xmltv(tee,wanted,now-64800000,now+219600000,index);
                 // SAX can stop at the root end; drain to validate limits and finish the gzip cache.
                 byte[] rest=new byte[8192];while(tee.read(rest)!=-1){}
-                packed.close();Files.move(temporary.toPath(),file.toPath(),StandardCopyOption.REPLACE_EXISTING);updated=now;file.setLastModified(now);schedules.clear();store(wanted,rows);warning="";prune();
+                packed.close();Files.move(temporary.toPath(),file.toPath(),StandardCopyOption.REPLACE_EXISTING);updated=now;stations=index;file.setLastModified(now);schedules.clear();store(wanted,rows);warning="";prune();
             }catch(Exception e){temporary.delete();warning="The guide could not be refreshed. Available saved programmes are still shown.";if(!file.exists()||now-file.lastModified()>MAX_AGE)throw new IOException("The programme guide is unavailable. Check the guide address and source settings.");}
         }
         wanted.clear();for(LiveTvData.Channel c:channels)if(wanted.size()<192&&!schedules.containsKey(c.id))wanted.add(c);
-        if(!wanted.isEmpty()&&file.exists()&&now-file.lastModified()<=MAX_AGE){
-            try(InputStream in=new GZIPInputStream(encryptedInput())){store(wanted,LiveTvData.xmltv(bounded(in,MAX_XML,now+60000),wanted,now-64800000,now+219600000));}
+        if((!wanted.isEmpty()||(needStations&&stations==null))&&file.exists()&&now-file.lastModified()<=MAX_AGE){
+            try(InputStream in=new GZIPInputStream(encryptedInput())){
+                XmlTvStations index=needStations&&stations==null?new XmlTvStations():null;
+                store(wanted,LiveTvData.xmltv(bounded(in,MAX_XML,now+60000),wanted,now-64800000,now+219600000,index));
+                if(index!=null)stations=index;}
             catch(Exception e){warning="The programme guide is unavailable. Check the guide address and source settings.";}
         }
         JSONArray out=new JSONArray();for(LiveTvData.Channel c:channels){JSONArray rows=schedules.get(c.id);if(rows!=null)for(int i=0;i<rows.length();i++)out.put(rows.optJSONObject(i));}return out;

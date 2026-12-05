@@ -1,0 +1,33 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const {chromium}=require('../desktop/node_modules/playwright');
+const output=path.resolve(__dirname,'../test-results/home-tv-recording/ui');fs.mkdirSync(output,{recursive:true});
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.THUIS_CHROMIUM||undefined,args:['--no-sandbox']});const checks=[];
+try{for(const language of ['nl','en']){
+ const page=await browser.newPage({viewport:{width:1920,height:1080},locale:language==='nl'?'nl-NL':'en-GB',reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(lang=>{
+  localStorage.setItem('thuis-language',lang);const source='src_'+'a'.repeat(32);window.calls=[];window.fixture={recordings:[],storage:'none'};
+  const channel='b'.repeat(32),now=Date.now(),p={id:'programme_now',sourceId:source,channelId:channel,channel:channel,channelTitle:'NPO 1',title:'De wereld van vandaag',start:now-600000,end:now+1800000,summary:'Verhalen en beelden van vandaag.',art:'art/spring.webp',source:'now',provider:'television',canPlay:true};
+  const today={...p,id:'programme_later',title:'Avond in de stad',summary:'Een film over de mensen die een stad maken.',start:now+3600000,end:now+9000000,source:'today',art:'art/charge.webp',trailer:'AbCdef01234'};
+  window.fixtureProgramme=today;window.ThuisAndroid={request:(action,raw)=>{const q=JSON.parse(raw);calls.push({action,...q});const send=(type,data)=>setTimeout(()=>onNativeEvent(type,{requestId:q.requestId,...data}),10);
+   if(action==='ready')send('apps',{apps:[{name:'Plex',package:'com.plexapp.android',icon:'art/plex-icon.svg'},{name:'YouTube',package:'com.google.android.youtube.tv',icon:'art/plex-icon.svg'}],preferences:{config:{version:2,wizard:{status:'done'},home:{slider:{enabled:true,sources:[]}},liveTv:{}}}});
+   if(action==='liveTv')send('liveTv',{sources:[{id:source,name:'Mijn televisie',type:'xtream'}]});
+   if(action==='homeTv')send('homeTv',q.op==='enrich'?{}:{now:[p],today:[today]});
+   if(action==='startLivePreview')send('heroPreview',{status:'playing'});
+   if(action==='recordings'){if(q.op==='internal')fixture.storage='internal';if(q.op==='schedule')fixture.recordings=[{...today,id:'recorded_1',status:'scheduled'}];if(q.op==='cancel')fixture.recordings[0].status='cancelled';send('recordings',{items:fixture.recordings,storage:fixture.storage,freeBytes:8*1073741824,standby:false,exactAlarms:true,sources:[{id:source,type:'xtream',name:'IPTV',recordingConnections:1}]});}
+   if(action==='catalog'&&q.op==='live')send('catalog',{channels:[{id:channel,title:'NPO 1',canPlay:true,sourceId:source}],programs:[today],start:now,channelOrder:[channel],next:-1,total:1});
+  }};
+ },language);
+ await page.goto(process.env.THUIS_PREVIEW_URL||'http://127.0.0.1:8767');await page.waitForSelector('#nowRow .media-card');await page.waitForSelector('#todayRow .media-card');
+ assert.equal(await page.locator('#nowShelf h2').innerText(),language==='nl'?'Nu':'Now');checks.push(language+': home rows with real application rendering');
+ await page.locator('#nowRow .media-card').focus();await page.waitForFunction(()=>calls.some(c=>c.action==='startLivePreview'));await page.waitForTimeout(2000);assert.equal(await page.locator('#screen').evaluate(n=>n.classList.contains('preview-quiet')),true);
+ await page.keyboard.press('Enter');await page.waitForFunction(()=>calls.some(c=>c.action==='playLive'));const live=await page.evaluate(()=>calls.find(c=>c.action==='playLive'));assert.equal(live.channelId,'b'.repeat(32));assert(!('url'in live));checks.push(language+': Enter from quiet live preview requests native handoff in one press');
+ await page.locator('#todayRow .media-card').focus();await page.keyboard.press('ArrowUp');assert.equal(await page.locator(':focus').getAttribute('data-id'),'programme_now');await page.keyboard.press('ArrowDown');assert.equal(await page.locator(':focus').getAttribute('data-id'),'programme_later');checks.push(language+': remote navigation across new shelves');
+ await page.locator('#todayRow .media-card').click();await page.waitForSelector('[data-action="tvhome:record"]');assert.equal(await page.locator('[data-action="tvhome:trailer"]').count(),1);await page.locator('[data-action="tvhome:record"]').click();await page.waitForSelector('[data-action="tvhome:recordSettings"]');assert.equal(await page.locator('[data-action="tvhome:confirm"]').count(),0);
+ await page.locator('[data-action="tvhome:recordSettings"]').click();await page.waitForTimeout(100);await page.locator('[data-action="tvhome:internal"]').click();await page.waitForTimeout(100);await page.locator('[data-action="tvhome:backToPlan"]').click();await page.waitForSelector('[data-action="tvhome:confirm"]');await page.locator('[data-action="tvhome:confirm"]').click();await page.waitForSelector('[data-action="tvhome:cancel"]');assert.equal(await page.evaluate(()=>calls.filter(c=>c.action==='recordings'&&c.op==='schedule').length),1);checks.push(language+': choose storage, return to programme, explicitly schedule and confirm');
+ await page.locator('[data-action="tvhome:cancel"]').click();await page.waitForTimeout(100);assert((await page.locator('#modal').innerText()).includes(language==='nl'?'Geannuleerd':'Cancelled'));checks.push(language+': durable list cancellation');await page.keyboard.press('Escape');
+ await page.locator('#navLive').click();await page.waitForSelector('.guide-program');await page.locator('.guide-program').click();assert.equal(await page.locator('[data-action="tvhome:record"]').count(),1);checks.push(language+': same recording action in TV guide');await page.keyboard.press('Escape');await page.locator('#navHome').click();
+ for(const [width,height] of [[960,540],[1920,1080],[3840,2160]]){await page.setViewportSize({width,height});await page.locator('#nowRow .media-card').focus();await page.waitForTimeout(250);await page.screenshot({path:path.join(output,language+'-home-'+height+'.png')});await page.evaluate(()=>__thuis.homeTv.homeSettings());await page.waitForTimeout(80);const modal=await page.locator('#modal').boundingBox();assert(modal.x>=0&&modal.x+modal.width<=width+2);await page.screenshot({path:path.join(output,language+'-settings-'+height+'.png')});await page.keyboard.press('Escape');}checks.push(language+': 540p/1080p/2160p layouts');
+ assert.deepEqual(errors,[]);await page.close();
+ }fs.writeFileSync(path.join(output,'results.json'),JSON.stringify({checks},null,2));console.log(checks.join('\n'));}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

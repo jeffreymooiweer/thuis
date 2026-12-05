@@ -43,28 +43,51 @@ public class NativeEntryTest {
       assertTrue(home.isActive());
       assertNull(find(root, WebView.class));
       home.route("settings");
+      NativeSettings settings = find(root, NativeSettings.class);
+      assertNotNull(settings);
+      assertNull(find(root, WebView.class));
+      assertFalse(home.isActive());
+      for (String action :
+          new String[] {
+            "languageSettings",
+            "homeLayout",
+            "services",
+            "displaySettings",
+            "screensaverSettings",
+            "tvSettings",
+            "advancedSettings",
+            "helpSettings",
+            "close"
+          }) assertNotNull(settings.findViewWithTag("settings/" + action));
+      View help = settings.findViewWithTag("settings/helpSettings");
+      help.performClick();
       WebView sheet = find(root, WebView.class);
       assertNotNull(sheet);
-      assertFalse(home.isActive());
-      assertEquals(View.VISIBLE,home.getVisibility());
-      assertEquals(View.INVISIBLE,sheet.getVisibility());
+      assertEquals(View.VISIBLE, settings.getVisibility());
+      assertEquals(View.INVISIBLE, sheet.getVisibility());
+      activity.onBackPressed();
+      assertFalse(activity.isFinishing());
+      assertEquals("helpSettings", settings.selectedAction());
+      assertNull(find(root, WebView.class));
+      help.performClick();
+      sheet = find(root, WebView.class);
       MainActivity.Bridge bridge = activity.new Bridge();
       bridge.request("ready", "{}");
       Shadows.shadowOf(Looper.getMainLooper()).idle();
       bridge.request("nativeHome", "{}");
       Shadows.shadowOf(Looper.getMainLooper()).idle();
-      assertTrue(home.isActive());
-      assertSame(sheet,find(root, WebView.class));
-      assertEquals(View.GONE,sheet.getVisibility());
-      home.route("settings");
-      assertSame(sheet,find(root, WebView.class));
+      assertSame(sheet, find(root, WebView.class));
+      assertEquals(View.GONE, sheet.getVisibility());
+      assertSame(settings, find(root, NativeSettings.class));
+      assertEquals("helpSettings", settings.selectedAction());
+      assertFalse(home.isActive());
       activity.onBackPressed();
+      assertNull(find(root, NativeSettings.class));
       assertTrue(home.isActive());
-      assertFalse(activity.isFinishing());
       home.route("settings");
-      bridge.request("ready","{}");
-      Shadows.shadowOf(Looper.getMainLooper()).idle();
-      bridge.request("nativeHome","{}");
+      find(root, NativeSettings.class).findViewWithTag("settings/displaySettings").performClick();
+      assertSame(sheet, find(root, WebView.class));
+      bridge.request("nativeHome", "{}");
       Shadows.shadowOf(Looper.getMainLooper()).idle();
       activity.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW);
       assertNull(find(root, WebView.class));

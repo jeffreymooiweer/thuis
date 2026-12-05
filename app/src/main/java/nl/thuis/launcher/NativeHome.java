@@ -1113,6 +1113,14 @@ final class NativeHome extends FrameLayout {
 
   void event(String type, JSONObject value) {
     if (closed) return;
+    if (type.equals("tvListingsChanged")) {
+      if (active && foreground && content.liveSource().startsWith("tuner_") && feedRequest.isEmpty()) {
+        timer.removeCallbacks(feedRefresh);
+        timer.postDelayed(feedRefresh, 750);
+      }
+      return;
+    }
+    if (type.equals("liveTv") && !value.has("sources")) return;
     if (type.equals("backgroundThumbnail")) {
       if (!thumbnailRequest.isEmpty() && thumbnailRequest.equals(value.optString("requestId"))) {
         sampled.put(

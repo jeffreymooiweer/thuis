@@ -28,7 +28,7 @@ Sources:
 
 Gracenote's API documentation requires application access credentials and a contract for full/production access. The television's built-in integration does not supply a reusable public API account to Home. Do not extract or reuse Sony service credentials.
 
-## Application options
+## Options identified on the tested firmware
 
 1. Keep opening the installed Sony Programme Guide from Home's apps when the original guide is wanted. This uses Sony's existing working interface; it does not embed those listings in Home.
 2. Extend Home so a tuner channel can use a separate guide source. The existing IPTV/XMLTV reader can provide the basis, but current connection/guide settings apply to IPTV sources, not built-in tuner sources. A tuner guide mapping is new work, not an already available switch. A selected IPTV source or an authorized XMLTV feed could supply listings while playback continues through the original tuner. Match explicit station identities, preserve tuner playback IDs, handle regional/time-shifted variants and missing mappings, and use the same listings in the grid, player and Home feed. Metadata requests must not open an IPTV stream.
@@ -36,4 +36,8 @@ Gracenote's API documentation requires application access credentials and a cont
 
 Option 2 is the practical route for an integrated guide on this tested firmware. A separate XMLTV feed avoids coupling digital TV's guide to the IPTV account; reusing the already connected provider would avoid needing another source but depends on that account remaining available.
 
-No application source, firmware, package permissions or channel tuning was changed during this investigation. Home's guide selection was restored to the previously selected Netherlands IPTV source. Evidence is private under `test-results/sony-vader-2026-11-08/tuner-guide/`.
+The original device investigation used the installed dev37 build. Home's guide selection was restored to the previously selected Netherlands IPTV source. Evidence is private under `test-results/sony-vader-2026-11-08/tuner-guide/`.
+
+## Follow-up in dev44
+
+The **Additional guide** option now fills gaps from the XMLTV guide of an already connected source. Digital tuning, playback and recording capability remain with the selected TV input. The separate **Open TV guide** action opens Sony Programme Guide on inputs where the installed app can be resolved. The original observation above is from the physical television. The new implementation has been exercised with local fixtures. [Set up a digital guide](builtin-tuner-guide.md)

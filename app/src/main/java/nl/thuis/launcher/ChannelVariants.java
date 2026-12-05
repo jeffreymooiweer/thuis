@@ -21,12 +21,17 @@ final class ChannelVariants {
         Identity(String name,String key,String codec,int height,boolean labelled){this.name=name;this.key=key;this.codec=codec;this.height=height;this.labelled=labelled;}
     }
     static String country(String value){String s=value.trim().toUpperCase(Locale.ROOT);return COUNTRY_CODES.getOrDefault(s,s);}
-    static Identity identity(LiveTvData.Channel channel){
+    static Identity identity(LiveTvData.Channel channel){return identity(channel,null);}
+    private static String categoryCountry(String group){
+        if(group.isEmpty())return "";
+        try{return XtreamApi.category("0",group).optString("countryCode");}catch(Exception ignored){return "";}
+    }
+    private static Identity identity(LiveTvData.Channel channel,Map<String,String> countries){
         String name=Normalizer.normalize(channel.title,Normalizer.Form.NFKC).trim(),region=country(channel.country);
         // Flag emoji are decoration, but still carry country information.
         if(name.codePointCount(0,name.length())>=2){int a=name.codePointAt(0),n=Character.charCount(a),b=name.codePointAt(n);if(a>=0x1f1e6&&a<=0x1f1ff&&b>=0x1f1e6&&b<=0x1f1ff){String flag=""+(char)('A'+a-0x1f1e6)+(char)('A'+b-0x1f1e6);region=region.isEmpty()?flag:region.equals(flag)?region:region+"/"+flag;name=name.substring(n+Character.charCount(b)).replaceFirst("^[\\s|:]+","");}}
         Matcher prefix=COUNTRY.matcher(name);if(prefix.find()){String code=COUNTRY_CODES.get(prefix.group(1).toUpperCase(Locale.ROOT));if(code!=null){region=region.isEmpty()?code:region.equals(code)?region:region+"/"+code;name=name.substring(prefix.end()).trim();}}
-        if(region.isEmpty())try{region=XtreamApi.category("0",channel.group).optString("countryCode");}catch(Exception ignored){}
+        if(region.isEmpty())region=countries==null?categoryCountry(channel.group):countries.computeIfAbsent(channel.group,ChannelVariants::categoryCountry);
         int height=0;String codec="";boolean labelled=false;
         for(int i=0;i<12;i++){Matcher end=SUFFIX.matcher(name),start=PREFIX.matcher(name);String tag;
             if(end.find()){tag=end.group(1);name=name.substring(0,end.start()).trim();}
@@ -51,8 +56,8 @@ final class ChannelVariants {
     static Set<String> strings(JSONArray a){Set<String> out=new LinkedHashSet<>();if(a!=null)for(int i=0;i<a.length();i++)out.add(a.optString(i));return out;}
     static String groupId(String source,String key){return LiveTvData.hash(source+":variants:"+key);}
     static List<LiveTvData.Channel> group(List<LiveTvData.Channel> raw,JSONObject settings,Capabilities capabilities){
-        Map<String,Identity> identities=new HashMap<>();Map<String,Set<String>> epgs=new HashMap<>();
-        for(LiveTvData.Channel c:raw){Identity n=identity(c);identities.put(c.id,n);if(!c.epgId.isEmpty())epgs.computeIfAbsent(c.source+"\u001f"+n.key,k->new HashSet<>()).add(c.epgId);}
+        Map<String,Identity> identities=new HashMap<>();Map<String,String> countries=new HashMap<>();Map<String,Set<String>> epgs=new HashMap<>();
+        for(LiveTvData.Channel c:raw){Identity n=identity(c,countries);identities.put(c.id,n);if(!c.epgId.isEmpty())epgs.computeIfAbsent(c.source+"\u001f"+n.key,k->new HashSet<>()).add(c.epgId);}
         JSONObject manuals=settings.optJSONObject("manualGroups");Map<String,String> manualKeys=new HashMap<>();
         if(manuals!=null)for(String key:keys(manuals)){JSONObject m=manuals.optJSONObject(key);if(m!=null)for(String id:strings(m.optJSONArray("members")))manualKeys.put(id,"manual:"+key);}
         Set<String> separate=strings(settings.optJSONArray("separate"));Map<String,List<LiveTvData.Channel>> groups=new LinkedHashMap<>();Map<String,String> keys=new HashMap<>();
@@ -60,7 +65,7 @@ final class ChannelVariants {
             // Conflicting EPG IDs are evidence for different feeds; unknown IDs cannot bridge them.
             if(gids.size()>1)key+="\u001fepg:"+(c.epgId.isEmpty()?c.id:c.epgId);
             String automatic=key;if(manualKeys.containsKey(c.id))key=manualKeys.get(c.id);
-            c.aliases=new LinkedHashSet<>();c.aliases.add(groupId(c.source,automatic));c.aliases.add(groupId(c.source,key));
+            c.aliases=new LinkedHashSet<>();c.aliases.add(groupId(c.source,automatic));if(!key.equals(automatic))c.aliases.add(groupId(c.source,key));
             if(!settings.optBoolean("enabled",true)||separate.contains(c.id)){key="separate:"+c.id;}
             String bucket=c.source+"\u001e"+key;keys.put(bucket,key);groups.computeIfAbsent(bucket,k->new ArrayList<>()).add(c);
         }
@@ -69,7 +74,7 @@ final class ChannelVariants {
             List<LiveTvData.Channel> members=entry.getValue();LiveTvData.Channel first=members.get(0);String key=keys.get(entry.getKey());Identity n=identities.get(first.id);
             boolean evidence=key.startsWith("manual:")||members.size()==1,sharedEpg=!first.epgId.isEmpty();for(LiveTvData.Channel c:members){evidence|=identities.get(c.id).labelled;sharedEpg&=c.epgId.equals(first.epgId);}evidence|=sharedEpg;
             if(key.startsWith("separate:")||!evidence){out.addAll(members);continue;}
-            String id=groupId(first.source,key);LiveTvData.Channel chosen=choose(members,preferred==null?"":preferred.optString(id),quality,capabilities);
+            String id=groupId(first.source,key);LiveTvData.Channel chosen=choose(members,preferred==null?"":preferred.optString(id),quality,capabilities,identities);
             String title=n.name;if(key.startsWith("manual:")){JSONObject m=manuals.optJSONObject(key.substring(7));if(m!=null)title=m.optString("title",title);}
             LiveTvData.Channel combined=new LiveTvData.Channel(first.source,"variants:"+key,title,first.number,first.group,chosen.tvg,chosen.stream,chosen.drm,chosen.logo,first.categoryId).metadata(chosen.epgId,chosen.country,chosen.language);
             combined.variants=Collections.unmodifiableList(new ArrayList<>(members));combined.variantId=chosen.id;combined.aliases.add(combined.id);
@@ -78,10 +83,13 @@ final class ChannelVariants {
         return Collections.unmodifiableList(out);
     }
     static LiveTvData.Channel choose(List<LiveTvData.Channel> members,String preferred,String quality,Capabilities caps){
+        return choose(members,preferred,quality,caps,null);
+    }
+    private static LiveTvData.Channel choose(List<LiveTvData.Channel> members,String preferred,String quality,Capabilities caps,Map<String,Identity> identities){
         for(LiveTvData.Channel c:members)if(c.id.equals(preferred))return c;
         int cap=quality.equals("sd")?576:quality.equals("hd")?720:quality.equals("fhd")?1080:quality.equals("uhd")?2160:Integer.MAX_VALUE;
         LiveTvData.Channel best=members.get(0);int score=Integer.MIN_VALUE;
-        for(LiveTvData.Channel c:members){Identity n=identity(c);int s=c.drm||c.stream.isEmpty()?-100000:0;if(!caps.supports(n.codec,n.height))s-=50000;
+        for(LiveTvData.Channel c:members){Identity n=identities==null?identity(c):identities.get(c.id);int s=c.drm||c.stream.isEmpty()?-100000:0;if(!caps.supports(n.codec,n.height))s-=50000;
             s+=n.height>cap?-10000-n.height:n.height;
             // Codec is compatibility information, not a resolution or a quality multiplier.
             if(s>score){best=c;score=s;}}

@@ -1,5 +1,15 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ThuisConfig=factory();})(typeof window!=='undefined'?window:this,function(){
   'use strict';
+  const settingsMenu = [
+    ["languageSettings", "Taal / Language", "Taal van de app en de intro"],
+    ["homeLayout", "Startscherm en apps", "Uitgelichte titels, inhoudsrijen en je apps"],
+    ["services", "Diensten en bibliotheken", "Je films, series en live tv"],
+    ["displaySettings", "Beweging en geluid", "Animaties, opstartgeluid en snelheid"],
+    ["screensaverSettings", "Schermbeveiliging", "Bestaande schermbeveiliging of eigen afbeeldingen"],
+    ["tvSettings", "Tv-instellingen", "Beeld, geluid en netwerk van de tv"],
+    ["advancedSettings", "Geavanceerd", "Home-knop, privacy en de desktopapp"],
+    ["helpSettings", "Hulp en uitleg", "Bediening, opnieuw instellen en over Thuis"]
+  ];
   const providers=['plex','emby','jellyfin'];
   const names={plex:'Plex',emby:'Emby',jellyfin:'Jellyfin'};
   const strings=(v,max=150)=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.length<=160))].slice(0,max):[];
@@ -37,5 +47,5 @@
     return {hero:p.slider.enabled?fair(p.slider.sources.map(id=>chooseHero(filtered(id,'recent'),filtered(id,'continuing'),p.slider.mode)),8):[],recent:p.rows.recent?fair(order.map(id=>filtered(id,'recent'))):[],continuing:p.rows.continue?fair(order.map(id=>filtered(id,'continuing'))):[]};
   }
   function exportConfig(config){return normalize(config);}
-  return {providers,names,normalize,migrate,fair,media,exportConfig};
+  return {settingsMenu,providers,names,normalize,migrate,fair,media,exportConfig};
 });

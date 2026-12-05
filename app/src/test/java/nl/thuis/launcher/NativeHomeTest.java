@@ -148,6 +148,19 @@ public class NativeHomeTest {
     }
   }
 
+  @Test public void visibleDigitalHomeRefreshesSharedProgrammes() throws Exception {
+    String source="tuner_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    model.config.getJSONObject("liveTv").put("homeSource",source).put("homeNow",true);
+    model.event("liveTv",data("sources",new JSONArray().put(data("id",source,"name","Digitaal"))));
+    home.foreground(true);
+    home.event("homeTv",data("requestId",payload.optString("requestId"),"now",new JSONArray(),"today",new JSONArray()));
+    action="";home.event("tvListingsChanged",new JSONObject());
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(751));
+    assertEquals("homeTv",action);assertEquals("feed",payload.optString("op"));
+    home.active(false);action="";home.event("tvListingsChanged",new JSONObject());
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));assertEquals("",action);
+  }
+
   @After
   public void cleanup() {
     if (home != null) home.close();

@@ -4,6 +4,7 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
 window.ThuisLiveText=(()=>{
  'use strict';
  const messages={
+  "The linked guide could not be read. Check the guide source.": tr("The linked guide could not be read. Check the guide source."),
   "The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide.": tr("The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide."),
   "The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings.": tr("The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings."),
   "The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide.": tr("The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide."),

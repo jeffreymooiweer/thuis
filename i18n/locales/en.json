@@ -2254,5 +2254,17 @@
   "Install update": "Install update",
   "Launcher update available: {0}": "Launcher update available: {0}",
   "View update": "View update",
-  "Later": "Later"
+  "Later": "Later",
+  "Digital TV supplies the guide when your TV shares it. A linked guide can fill gaps while you watch through the tuner.": "Digital TV supplies the guide when your TV shares it. A linked guide can fill gaps while you watch through the tuner.",
+  "Digital TV only": "Digital TV only",
+  "Additional guide": "Additional guide",
+  "To fill gaps, connect an IPTV account or a playlist with an XMLTV guide in Live TV settings.": "To fill gaps, connect an IPTV account or a playlist with an XMLTV guide in Live TV settings.",
+  "Match channels": "Match channels",
+  "Choose a guide station if its name differs from the digital channel.": "Choose a guide station if its name differs from the digital channel.",
+  "Choose the station that carries the same programmes.": "Choose the station that carries the same programmes.",
+  "Choose a digital channel.": "Choose a digital channel.",
+  "No matching station": "No matching station",
+  "Open TV guide": "Open TV guide",
+  "Guide from {0}": "Guide from {0}",
+  "The linked guide could not be read. Check the guide source.": "The linked guide could not be read. Check the guide source."
 }

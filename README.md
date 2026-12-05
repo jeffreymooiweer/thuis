@@ -33,7 +33,7 @@ If you have dev39 or earlier, use **Update** in the desktop installer once. If d
 
 - Pin and rearrange apps with the remote.
 - Browse your own Plex, Emby or Jellyfin libraries, with artwork and optional previews.
-- Watch live TV from a compatible tuner or your own IPTV source. Guide information comes from your source or from your TV when the manufacturer makes it available.
+- Watch live TV from a compatible tuner or your own IPTV source. If digital channels play with gaps in the guide, open **Live TV settings → your digital input → Programme guide** to use an additional guide. [Digital TV guide](docs/builtin-tuner-guide.md)
 - Use the memory-saving option on older TVs. Open **Settings → Motion and sound** to change animations, previews and intro sound.
 
 TV channels, subscriptions and media libraries are supplied by you. Support for the Home button, built-in tuner and recording varies by TV model.
