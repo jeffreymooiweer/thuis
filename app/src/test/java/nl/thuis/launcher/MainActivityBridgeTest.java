@@ -32,6 +32,7 @@ public class MainActivityBridgeTest {
   executor=new QueueExecutor();field(MainActivity.class,"io").set(activity,executor);
   field(MainActivity.class,"ready").set(activity,true);
   field(MainActivity.class,"webReady").set(activity,true);
+  field(MainActivity.class,"pendingPage").set(activity,"live");
   web=new WebView(RuntimeEnvironment.getApplication()){
    @Override public void evaluateJavascript(String script,ValueCallback<String> callback){
     if(script.startsWith("window.onNativeEvent(\"tvListingsChanged\","))listingEvents.add(script);

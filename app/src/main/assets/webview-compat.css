@@ -52,3 +52,10 @@
   .side-nav .nav-label { -webkit-margin-start: 1.15vw; }
   .store-toolbar .store-about { -webkit-margin-start: auto; }
 }
+/* Keep the actual Android home visible beneath its menus. */
+html.native-sheet, html.native-sheet body, html.native-sheet #screen {
+  background: transparent !important;
+}
+html.native-sheet #screen > :not(#modalScrim):not(#toast):not(#startup) {
+  visibility: hidden;
+}

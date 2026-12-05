@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Thuis Installer",
-  "version": "0.7.0-dev41",
+  "version": "0.7.0-dev42",
   "identifier": "nl.thuis.desktop",
   "build": {
     "frontendDist": "../src/ui"
@@ -36,7 +36,7 @@
       "../src/": "backend/src/",
       "../package.json": "backend/package.json",
       "../payload/release.json": "payload/release.json",
-      "../payload/Thuis-0.7.0-dev41.apk": "payload/Thuis-0.7.0-dev41.apk",
+      "../payload/Thuis-0.7.0-dev42.apk": "payload/Thuis-0.7.0-dev42.apk",
       "runtime/": "runtime/",
       "../../LICENSE": "licenses/Thuis-LICENSE",
       "../../THIRD_PARTY_NOTICES.md": "licenses/THIRD_PARTY_NOTICES.md"

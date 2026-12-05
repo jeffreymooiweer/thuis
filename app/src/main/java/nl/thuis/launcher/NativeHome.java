@@ -82,6 +82,7 @@ final class NativeHome extends FrameLayout {
   private ScrollView scroll;
   private String screen = "home",
       focusKey = "",
+      menuReturnFocus = "",
       moving = "",
       focusedRow = "",
       feedKey = "",
@@ -95,6 +96,7 @@ final class NativeHome extends FrameLayout {
       quiet,
       foreground = true,
       webReturn,
+      refreshOnReturn,
       closed,
       refreshPending,
       railChanging;
@@ -287,6 +289,7 @@ final class NativeHome extends FrameLayout {
   }
 
   void refresh() {
+    if (!active && !closed) refreshOnReturn = true;
     if (!refreshPending && active && !closed) {
       refreshPending = true;
       postOnAnimation(redraw);
@@ -301,14 +304,26 @@ final class NativeHome extends FrameLayout {
   }
 
   void active(boolean show) {
-    active = show;
-    setVisibility(show ? VISIBLE : GONE);
+    if (active == show) return;
     if (show) {
+      setVisibility(VISIBLE);
+      active = true;
+      setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
       webReturn = true;
-      requestFocus();
+      View anchor = menuReturnFocus.isEmpty() ? null : findViewWithTag(menuReturnFocus);
+      if (anchor != null && anchor.isShown()) anchor.requestFocus();
+      else requestFocus();
+      menuReturnFocus = "";
+      if (refreshOnReturn || column.getChildCount() == 0) refresh();
+      refreshOnReturn = false;
+      scheduleRotation();
       requestFeed();
-      refresh();
     } else {
+      View focus = findFocus();
+      menuReturnFocus = focus != null && focus.getTag() instanceof String ? (String) focus.getTag() : focusKey;
+      active = false;
+      refreshOnReturn = refreshPending;
+      setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
       stopPreview();
       timer.removeCallbacks(feedRefresh);
       timer.removeCallbacks(enrichNext);
@@ -1016,6 +1031,7 @@ final class NativeHome extends FrameLayout {
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
+    if (!active) return false;
     if (e.getAction() == KeyEvent.ACTION_DOWN) {
       cancelSample();
       scheduleSample();

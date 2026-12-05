@@ -3920,7 +3920,7 @@ dependencies = [
 
 [[package]]
 name = "thuis-installer"
-version = "0.7.0-dev41"
+version = "0.7.0-dev42"
 dependencies = [
  "gtk",
  "open",

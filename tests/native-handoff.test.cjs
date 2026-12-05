@@ -61,6 +61,24 @@ const { chromium } = require('../desktop/node_modules/playwright');
     assert(await settings.locator('#modal [data-action=services]').isVisible());
     await settings.keyboard.press('Escape');
     await settings.waitForFunction(()=>calls.some(c=>c.name==='nativeHome'));
+    let returns = 1;
+    for (const route of ['settings','live','settings']) {
+      await settings.evaluate(name=>{
+        window.__thuis.suspendNativePage();
+        window.__thuis.beginNativePage();
+        window.__thuis.openNativePage(name,{});
+      },route);
+      if(route==='settings'){
+        assert(await settings.locator('#modal [data-action=services]').isVisible());
+        assert.equal(await settings.locator('#homeView').isVisible(),false);
+        assert.equal(await settings.locator('#startup').isVisible(),false);
+        await settings.keyboard.press('Escape');
+      }else{
+        assert(await settings.locator('#liveView').isVisible());
+        await settings.locator('#navApps').click();
+      }
+      await settings.waitForFunction(n=>calls.filter(c=>c.name==='nativeHome').length===n,++returns);
+    }
     await settings.close();
 
     const guide=await scene('live');

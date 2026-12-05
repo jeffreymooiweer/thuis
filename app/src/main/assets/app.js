@@ -56,7 +56,7 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
   ];
   const demoApps=[['com.plexapp.android','Plex','plex','›'],['com.netflix.ninja','Netflix','netflix','N'],['com.google.android.youtube.tv','YouTube','youtube',''],['com.disney.disneyplus','Disney+','disney','Disney+'],['com.amazon.amazonvideo.livingroom','Prime Video','prime','prime<br>video'],['com.videoland','Videoland','videoland','V'],['com.formulaone.production','F1 TV','f1','F1'],['com.apple.atve.androidtv.appletv','Apple TV','apple','tv'],['com.spotify.tv.android','Spotify','spotify','≋'],['com.ziggo.tv','Ziggo GO','ziggo','Z']].map(a=>({package:a[0],name:a[1],demoClass:a[2],demoMark:a[3]}));
   function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
-  function request(action,data){if(native)window.ThuisAndroid.request(action,JSON.stringify(data||{}));}
+  function request(action,data){if((handingBack || nativeSheet()) && ['startPreview','startLivePreview','backgroundThumbnail'].includes(action))return;if(native)window.ThuisAndroid.request(action,JSON.stringify(data||{}));}
   function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4200);}
   function useDemo(){state.demo=true;state.connected=false;state.server=tr("Voorbeeldbibliotheek");state.recent=demoMovies.map(x=>({...x,source:'recent'}));state.continuing=demoMovies.slice(1,5).map(x=>({...x,source:'continue'}));if(!native)state.apps=demoApps;renderAll();}
   function preserveFocus(update){
@@ -68,7 +68,7 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
     if(target&&visible(target)&&(!state.modal||target.closest('#modal'))){preservingFocus=true;target.focus({preventScroll:true});preservingFocus=false;}
     scroll.forEach(([n,x,y])=>{n.scrollLeft=x;n.scrollTop=y;});
   }
-  function renderAll(){preserveFocus(()=>{if(setup?.loaded||!native){if(!state.demo){const media=setup.aggregate();state.recent=media.recent;state.continuing=media.continuing;state.hero=media.hero;}else state.hero=setup.layout().slider.enabled?C.chooseHero(state.recent,state.continuing,state.mode):[];}else state.hero=[];state.slide=Math.min(state.slide,Math.max(0,state.hero.length-1));cinema?.refresh();renderHero();renderMedia();renderApps();renderStatus();homeLayout?.apply();restartRotation();});}
+  function renderAll(){preserveFocus(()=>{if(setup?.loaded||!native){if(!state.demo){const media=setup.aggregate();state.recent=media.recent;state.continuing=media.continuing;state.hero=media.hero;}else state.hero=setup.layout().slider.enabled?C.chooseHero(state.recent,state.continuing,state.mode):[];}else state.hero=[];state.slide=Math.min(state.slide,Math.max(0,state.hero.length-1));if(nativeSheet())return;cinema?.refresh();renderHero();renderMedia();renderApps();renderStatus();homeLayout?.apply();restartRotation();});}
   function renderStatus(){
     $('previewLabel').hidden=!state.demo;
     $('serverLabel').textContent=Object.entries(setup?.sources||{}).filter(([id,s])=>s.status==='connected').map(([id,s])=>ThuisConfig.names[id]+(s.name?' · '+s.name:'')).join(' / ')||state.server||tr("Je bibliotheken");
@@ -97,7 +97,7 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
     $('slideDots').replaceChildren();state.hero.forEach((item,i)=>{const b=el('button','slide-dot focusable'+(i===state.slide?' active':''));b.dataset.action='slide';b.dataset.index=i;b.setAttribute('aria-label',item.title);b.setAttribute('aria-current',i===state.slide?'true':'false');$('slideDots').appendChild(b);});
   }
   function changeSlide(delta){if(!state.hero.length)return;const f=document.activeElement;state.slide=(state.slide+delta+state.hero.length)%state.hero.length;renderHero();if(motionEnabled()){$('heroCopy').getAnimations().forEach(a=>a.cancel());$('heroCopy').animate([{opacity:.4,transform:'translateY(.4vw)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});}if(f&&f.classList.contains('slide-dot'))$('slideDots').children[state.slide].focus({preventScroll:true});}
-  function restartRotation(){clearInterval(rotateTimer);if(state.hero.length>1&&state.rotate&&!paused&&!state.display?.memorySaving&&!state.display?.lowRam)rotateTimer=setInterval(()=>{if(!document.hidden&&!paused&&!state.modal&&!state.moving&&!state.focusedHero&&state.view==='home'&&Date.now()-lastInteraction>14000)changeSlide(1);},10000);}
+  function restartRotation(){clearInterval(rotateTimer);if(!nativeEntry&&state.hero.length>1&&state.rotate&&!paused&&!state.display?.memorySaving&&!state.display?.lowRam)rotateTimer=setInterval(()=>{if(!document.hidden&&!paused&&!state.modal&&!state.moving&&!state.focusedHero&&state.view==='home'&&Date.now()-lastInteraction>14000)changeSlide(1);},10000);}
   function card(m,portrait=false){
     const b=el('button','media-card focusable');b.dataset.action='media';b.dataset.id=m.id;b.setAttribute('aria-label',m.title+(m.subtitle?', '+m.subtitle:''));
     const poster=el('div','poster'+(portrait&&!m.posterArt?' poster-fallback':''));const artwork=portrait?(m.posterArt||m.cardArt||m.art||m.thumb):(m.cardArt||m.art||m.thumb);if(artwork){const img=el('img');img.alt='';img.src=artwork;img.loading='lazy';img.decoding='async';poster.appendChild(img);}poster.appendChild(el('div','card-image-title',m.title));
@@ -127,12 +127,41 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
     b.append(icon,el('span','app-label',a.name));return b;
   }
   function sortedApps(all=false){return C.orderApps(state.apps.filter(a=>all||!setup?.layout().hiddenApps.includes(a.package)),state.order.length?state.order:defaultOrder);}
-  function renderApps(){preserveFocus(()=>{const apps=sortedApps();$('appRow').replaceChildren();$('appGrid').replaceChildren();apps.forEach(a=>$('appRow').appendChild(appTile(a)));sortedApps(true).forEach(a=>$('appGrid').appendChild(appTile(a)));
+  function renderApps(){if(nativeSheet())return;preserveFocus(()=>{const apps=sortedApps();$('appRow').replaceChildren();$('appGrid').replaceChildren();apps.forEach(a=>$('appRow').appendChild(appTile(a)));sortedApps(true).forEach(a=>$('appGrid').appendChild(appTile(a)));
     if(!apps.length){const box=el('div','home-empty');box.append(el('p','',state.apps.length?tr("Je apps zijn verborgen op Start."):tr("Er zijn nog geen tv-apps gevonden.")));const b=modalButton(state.apps.length?tr("Apps kiezen"):tr("Apps vernieuwen"),state.apps.length?'visibleApps':'reloadApps');box.append(b);$('appRow').append(box);}
     if(!state.apps.length){const box=el('div','catalog-empty');box.append(el('h2','',tr("Nog geen apps")),el('p','',tr("Ontdek nieuwe apps in de app store.")),modalButton(tr("App store"),'store'),modalButton(tr("Opnieuw laden"),'reloadApps'));$('appGrid').append(box);}
   });}
   // The Android home owns these routes. The full-screen sheets retain the existing DOM and focus model.
   let nativeEntry = false, handingBack = false, returnFrame = 0;
+  function nativeSheet() { return nativeEntry && state.view === 'home'; }
+  function updateNativeBackdrop() {
+    const show = nativeSheet();
+    if (document.documentElement.classList.contains('native-sheet') === show) return;
+    document.documentElement.classList.toggle('native-sheet',show);
+    if(nativeEntry) request('nativeBackdrop',{show});
+  }
+  function beginNativePage() {
+    cancelAnimationFrame(returnFrame);
+    nativeEntry = true;
+    handingBack = false;
+    paused = false;
+    updateNativeBackdrop();
+  }
+  function suspendNativePage() {
+    cancelAnimationFrame(returnFrame);
+    nativeEntry = false;
+    handingBack = true;
+    window.onNativeEvent('paused',{});
+    if (state.modal) closeModal(true);
+    browse.handle('close');
+    $('modal').replaceChildren();
+    if (state.view !== 'home') setView('home');
+    updateNativeBackdrop();
+    clearTimeout(pressTimer);
+    enterApp = null;
+    holdTriggered = false;
+    previousFocus = navReturnFocus = null;
+  }
   function resumeNative(screen) {
     if (!nativeEntry || handingBack) return;
     handingBack = true;
@@ -146,18 +175,24 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
     });
   }
   function openNativePage(name, payload) {
-    nativeEntry = true;
-    if (name === 'onboarding') return;
-    if (name === 'nativeDetail') { browse.details(payload); return; }
-    if (name === 'programme') { homeTv.open(payload, true); return; }
-    const trigger = document.createElement('button');
-    Object.assign(trigger.dataset, payload || {});
-    action(name, trigger);
+    if(!nativeEntry || handingBack) beginNativePage();
+    if (name === 'nativeDetail') browse.details(payload);
+    else if (name === 'programme') homeTv.open(payload, true);
+    else if (name !== 'onboarding') {
+      const trigger = document.createElement('button');
+      Object.assign(trigger.dataset, payload || {});
+      action(name, trigger);
+    }
+    homeTv?.resume();
+    cinema?.resume();
+    updateNativeBackdrop();
+    return nativeSheet();
   }
   function setView(view){
     if(nativeEntry&&!setup?.wizardActive&&['home','apps','library'].includes(view)){resumeNative(view);return;}
     const previousView=state.view;
     homeTv?.cancelBackground();cinema?.reset();state.view=view;state.moving=null;$('moveHint').hidden=true;
+    updateNativeBackdrop();
     for(const v of ['home','apps','library','search','live','watchlist','store']){const root=$(v+'View');if(root)root.hidden=view!==v;$('screen').classList.toggle(v+'-open',view===v);}
     for(const [id,v] of [['navHome','home'],['navApps','apps'],['navLibrary','library'],['navSearch','search'],['navLive','live'],['navWatchlist','watchlist'],['navStore','store']]){const n=$(id);if(!n)continue;const selected=view===v;n.classList.toggle('selected',selected);if(selected)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');}
     $('viewLabel').textContent=({home:tr("Start"),apps:tr("Apps"),library:tr("Bibliotheek"),search:tr("Zoeken"),live:tr("Live tv"),watchlist:tr("Mijn kijklijst"),store:tr("App store")})[view]||tr('Thuis');
@@ -432,8 +467,9 @@ var tr = (key,...values) => globalThis.ThuisI18n ? globalThis.ThuisI18n.t(key,..
   homeTv=ThuisHomeTv.create({state,setup,native,request,el,modal,modalButton,setting,focusModal,toast,preserveFocus,renderHero,browse:()=>browse,homeLayout:()=>homeLayout,cinema:()=>cinema});
   homeLayout=ThuisHomeLayout.create({state,setup,el,setting,modalButton,focusModal,sheetPage,revealFocus,motionEnabled,isKeyDown:key=>heldKeys.has(key),isRepeated:e=>repeatedKeys.get(e),browse:()=>browse,homeTv:()=>homeTv,cinema:()=>cinema});
   cinema=ThuisHomeCinema.create({state,setup,native,request,renderHero,motionEnabled,revealFocus,homeLayout:()=>homeLayout,resetScroll(){const node=$('homeRows'),job=scrollJobs.get(node);if(job)cancelAnimationFrame(job.frame);scrollJobs.delete(node);node.scrollTop=0;}});
-  if(!native){setup.load(setup.config);if(new URLSearchParams(location.search).has('empty')||new URLSearchParams(location.search).has('setup')){state.demo=false;state.apps=demoApps;renderAll();}else useDemo();applyVisualOptions();if(new URLSearchParams(location.search).has('startup'))startup();}else{renderAll();request('ready');}
+  if(!native){setup.load(setup.config);if(new URLSearchParams(location.search).has('empty')||new URLSearchParams(location.search).has('setup')){state.demo=false;state.apps=demoApps;renderAll();}else useDemo();applyVisualOptions();if(new URLSearchParams(location.search).has('startup'))startup();}
   setTimeout(()=>{if(!state.modal&&(!document.activeElement||document.activeElement===document.body))focusContent();},100);
   browse.liveManager.refresh();
-  window.__thuis={openNativePage,store,homeLayout,homeTv,state,renderAll,navigate,useDemo,setup,browse,cinema,discovery,requests};
+  window.__thuis={beginNativePage,openNativePage,suspendNativePage,store,homeLayout,homeTv,state,renderAll,navigate,useDemo,setup,browse,cinema,discovery,requests};
+  if(native)request('ready');
 })();

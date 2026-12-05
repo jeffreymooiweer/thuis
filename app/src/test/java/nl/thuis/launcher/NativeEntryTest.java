@@ -30,7 +30,7 @@ public class NativeEntryTest {
   }
 
   @Test
-  public void anExistingHouseholdOpensNativeHomeAndReleasesDetailedScreen() throws Exception {
+  public void menusKeepHomePaintedAndReuseOneWebViewUntilMemoryIsNeeded() throws Exception {
     new LauncherConfig(RuntimeEnvironment.getApplication())
         .save(data("language", "nl", "wizard", data("status", "done")));
     ActivityController<MainActivity> controller =
@@ -46,12 +46,27 @@ public class NativeEntryTest {
       WebView sheet = find(root, WebView.class);
       assertNotNull(sheet);
       assertFalse(home.isActive());
+      assertEquals(View.VISIBLE,home.getVisibility());
+      assertEquals(View.INVISIBLE,sheet.getVisibility());
       MainActivity.Bridge bridge = activity.new Bridge();
       bridge.request("ready", "{}");
       Shadows.shadowOf(Looper.getMainLooper()).idle();
       bridge.request("nativeHome", "{}");
       Shadows.shadowOf(Looper.getMainLooper()).idle();
       assertTrue(home.isActive());
+      assertSame(sheet,find(root, WebView.class));
+      assertEquals(View.GONE,sheet.getVisibility());
+      home.route("settings");
+      assertSame(sheet,find(root, WebView.class));
+      activity.onBackPressed();
+      assertTrue(home.isActive());
+      assertFalse(activity.isFinishing());
+      home.route("settings");
+      bridge.request("ready","{}");
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      bridge.request("nativeHome","{}");
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      activity.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW);
       assertNull(find(root, WebView.class));
     } finally {
       controller.pause().stop().destroy();
