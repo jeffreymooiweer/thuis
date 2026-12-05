@@ -26,6 +26,7 @@ jobs:
           version: '11.25.0'
       - run: pnpm install --frozen-lockfile
         working-directory: desktop
+      - uses: android-actions/setup-android@v3
       - name: Install Android and test dependencies
         run: |
           sdkmanager "platforms;android-36" "build-tools;35.0.0"

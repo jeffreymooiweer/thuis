@@ -13,6 +13,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   android:
+    # GitHub requires push access to read an unpublished draft release.
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.apk.outputs.version }}
@@ -25,6 +28,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - name: Verify the maintainer-signed APK in the draft
         id: apk
         env:
