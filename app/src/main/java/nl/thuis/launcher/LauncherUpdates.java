@@ -286,7 +286,9 @@ final class LauncherUpdates {
     @SuppressWarnings("deprecation")
     static void verifyArchive(Context context, File apk, String version) throws Exception {
         PackageManager pm = context.getPackageManager();
-        int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        // Android 9 and some newer releases only parse archive certificates when the legacy flag is also set.
+        int flags = PackageManager.GET_SIGNATURES;
+        if (Build.VERSION.SDK_INT >= 28) flags |= PackageManager.GET_SIGNING_CERTIFICATES;
         PackageInfo running = pm.getPackageInfo(context.getPackageName(), flags);
         PackageInfo candidate = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
         if (candidate == null || !context.getPackageName().equals(candidate.packageName) ||
@@ -294,8 +296,12 @@ final class LauncherUpdates {
                 candidate.applicationInfo.minSdkVersion > Build.VERSION.SDK_INT ||
                 androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(candidate) <=
                 androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(running)) throw new IOException("Wrong update");
-        Signature[] before = Build.VERSION.SDK_INT >= 28 ? running.signingInfo.getApkContentsSigners() : running.signatures;
-        Signature[] after = Build.VERSION.SDK_INT >= 28 ? candidate.signingInfo.getApkContentsSigners() : candidate.signatures;
+        Signature[] before = running.signatures, after = candidate.signatures;
+        if (Build.VERSION.SDK_INT >= 28) {
+            if (running.signingInfo == null || candidate.signingInfo == null) throw new IOException("Missing publisher");
+            before = running.signingInfo.getApkContentsSigners();
+            after = candidate.signingInfo.getApkContentsSigners();
+        }
         if (!sameSigner(before, after)) throw new IOException("Wrong publisher");
     }
 
