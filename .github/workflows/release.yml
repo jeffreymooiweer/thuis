@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,6 +40,20 @@ jobs:
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
           version="$(node -p "require('./desktop/package.json').version")"
           test "v$version" = "$TAG"
+          channel="$(jq -er .branch updates/channel.json)"
+          test "$(jq -er .version updates/channel.json)" = "$version"
+          if [[ "$version" == *-dev* ]]; then
+            test "$channel" = dev
+            preview=true
+          else
+            test "$channel" = main
+            preview=false
+          fi
+          test "$GITHUB_REF_NAME" = "$channel"
+          test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$channel"
+          test "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = "$preview"
+          git fetch origin "refs/heads/$channel"
+          git merge-base --is-ancestor HEAD FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")"
           mkdir -p build
           gh release download "$TAG" --pattern "Thuis-$version.apk" --dir build

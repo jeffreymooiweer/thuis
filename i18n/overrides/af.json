@@ -56,5 +56,9 @@
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Kan nie {0} verander nie: {1}",
   "Kept for: {0}": "Behou vir: {0}",
-  "Details for {0}": "Besonderhede oor {0}"
+  "Details for {0}": "Besonderhede oor {0}",
+  "Check for updates automatically": "Soek outomaties na opdaterings",
+  "Every 6 hours while the launcher is open.": "Elke 6 uur terwyl die tuisskerm oop is.",
+  "Experimental updates": "Eksperimentele opdaterings",
+  "Choose development or stable releases.": "Skakel aan vir ontwikkelingsweergawes of af vir stabiele weergawes."
 }

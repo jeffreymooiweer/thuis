@@ -383,7 +383,7 @@ public final class MainActivity extends Activity {
             if(action.equals("menuLoadFailed")){runOnUiThread(()->{if(current()&&!pendingPage.isEmpty())menuFailed();});return;}
             if(!ready)return;
             if(action.equals("launcherUpdates")){runOnUiThread(()->{
-                if(!destroyed && owner!=null && current() && updates!=null)updates.menuAction(p.optString("op"));
+                if(!destroyed && owner!=null && current() && updates!=null)updates.menuAction(p);
             });return;}
             if(action.equals("store")){appStore.request(p);return;}
             if(action.equals("backgroundThumbnail")){runOnUiThread(()->{if(!previewRequested)thumbnailLoader.start(p);});return;}

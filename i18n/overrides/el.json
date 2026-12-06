@@ -56,5 +56,9 @@
   "{0} min": "{0} λεπ.",
   "Cannot change {0}: {1}": "Δεν είναι δυνατή η αλλαγή του {0}: {1}",
   "Kept for: {0}": "Διατηρείται για: {0}",
-  "Details for {0}": "Λεπτομέρειες για {0}"
+  "Details for {0}": "Λεπτομέρειες για {0}",
+  "Check for updates automatically": "Αυτόματος έλεγχος για ενημερώσεις",
+  "Every 6 hours while the launcher is open.": "Κάθε 6 ώρες όσο είναι ανοιχτή η αρχική οθόνη.",
+  "Experimental updates": "Πειραματικές ενημερώσεις",
+  "Choose development or stable releases.": "Ενεργοποιήστε για εκδόσεις ανάπτυξης ή απενεργοποιήστε για σταθερές εκδόσεις."
 }

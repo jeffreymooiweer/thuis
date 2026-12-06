@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} tim {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Det går inte att ändra {0}: {1}",
-  "Kept for: {0}": "Behålls för: {0}"
+  "Kept for: {0}": "Behålls för: {0}",
+  "Check for updates automatically": "Sök efter uppdateringar automatiskt",
+  "Every 6 hours while the launcher is open.": "Var sjätte timme när startskärmen är öppen.",
+  "Experimental updates": "Experimentella uppdateringar",
+  "Choose development or stable releases.": "På för utvecklingsversioner, av för stabila versioner."
 }

@@ -48,6 +48,7 @@ final class LauncherUpdates {
     private final Consumer<JSONObject> installListener;
     private final Runnable openSettings;
     private final Consumer<JSONObject> menuState;
+    private final UpdateFeed.Source readRelease;
     private final String current;
     private final File directory;
     private UpdateFeed.Release offered;
@@ -56,15 +57,22 @@ final class LauncherUpdates {
     private ViewTreeObserver.OnGlobalFocusChangeListener bannerFocus;
     private boolean homeVisible = true, menuOpen, announceResult;
     private boolean foreground, closed, checking, downloading, awaitingPermission, installing;
+    private long channelGeneration;
     private String status = "idle", shown = "";
     private File downloaded;
 
     LauncherUpdates(Activity activity, FrameLayout root, String version, Runnable openSettings, Consumer<JSONObject> menuState) {
+        this(activity, root, version, openSettings, menuState, UpdateFeed::check);
+    }
+
+    LauncherUpdates(Activity activity, FrameLayout root, String version, Runnable openSettings,
+                    Consumer<JSONObject> menuState, UpdateFeed.Source readRelease) {
         this.activity = activity;
         this.root = root;
         this.current = version;
         this.openSettings = openSettings;
         this.menuState = menuState;
+        this.readRelease = readRelease;
         directory = new File(activity.getCacheDir(), "launcher-updates");
         prefs = activity.getSharedPreferences("launcher-updates", Context.MODE_PRIVATE);
         installer = StoreInstaller.get(activity);
@@ -73,7 +81,8 @@ final class LauncherUpdates {
         String cached = prefs.getString("version", ""), hash = prefs.getString("sha", "");
         int bytes = prefs.getInt("bytes", 0);
         try {
-            if (UpdateFeed.compare(cached, current) > 0 && hash.matches("[a-f0-9]{64}") &&
+            if (channel().equals(prefs.getString("offerBranch", "")) && UpdateFeed.matchesChannel(cached, experimental())
+                    && UpdateFeed.compare(cached, current) > 0 && hash.matches("[a-f0-9]{64}") &&
                     bytes > 0 && bytes <= UpdateFeed.MAX_APK) offered = new UpdateFeed.Release(cached, hash, bytes);
         } catch (IllegalArgumentException ignored) {}
     }
@@ -83,8 +92,8 @@ final class LauncherUpdates {
 
     void resume() {
         foreground = true;
-        ui.removeCallbacks(periodic);
-        ui.postDelayed(periodic, 4000);
+        StoreInstallReceiver.launcherResumed(activity);
+        schedule(4000);
     }
 
     void pause() {
@@ -94,17 +103,24 @@ final class LauncherUpdates {
     }
 
     private void automatic() {
-        if (closed || !foreground) return;
+        if (closed || !foreground || !automaticChecks()) return;
         long now = System.currentTimeMillis();
-        long next = prefs.getLong("next", 0L);
-        if (next <= now || next > now + INTERVAL) check(true);
+        long next = channel().equals(prefs.getString("offerBranch", "")) ? prefs.getLong("next", 0L) : 0L;
+        if (next <= now || next > now + INTERVAL) {
+            if (busy()) schedule(RETRY);
+            else check(true);
+        }
         else { notifyAvailable(); schedule(next - now); }
     }
 
     private void schedule(long delay) {
         ui.removeCallbacks(periodic);
-        if (foreground && !closed) ui.postDelayed(periodic, Math.max(1000, delay));
+        if (foreground && !closed && automaticChecks()) ui.postDelayed(periodic, Math.max(1000, delay));
     }
+
+    private boolean automaticChecks() { return prefs.getBoolean("automaticChecks", true); }
+    private boolean experimental() { return prefs.getBoolean("experimentalUpdates", true); }
+    private String channel() { return experimental() ? "dev" : "main"; }
 
     void homeVisible(boolean visible) {
         homeVisible = visible;
@@ -114,25 +130,61 @@ final class LauncherUpdates {
 
     void closeMenu() { menuOpen = false; }
 
-    void menuAction(String action) {
+    void menuAction(JSONObject command) {
         if (closed) return;
+        String action = command.optString("op");
         if ("open".equals(action)) {
             menuOpen = true;
             announceResult = false;
             if (offered != null) shown = offered.version;
             hideBanner();
-            if (busy() || "error".equals(status) || "cancelled".equals(status) || "permission".equals(status)) render();
+            if (!automaticChecks() || busy() || "error".equals(status) || "cancelled".equals(status) || "permission".equals(status)) render();
             else check(false);
         } else if (menuOpen) {
             switch (action) {
                 case "close": closeMenu(); break;
                 case "check": check(false); break;
                 case "install": prepareInstall(); break;
+                case "setAutomatic":
+                    if (command.opt("enabled") instanceof Boolean) setAutomaticChecks(command.optBoolean("enabled"));
+                    break;
+                case "setExperimental":
+                    if (command.opt("enabled") instanceof Boolean) setExperimental(command.optBoolean("enabled"));
+                    break;
             }
         }
     }
 
-    private boolean busy() { return checking || downloading || installing || awaitingPermission; }
+    private void setAutomaticChecks(boolean enabled) {
+        if (enabled != automaticChecks()) {
+            prefs.edit().putBoolean("automaticChecks", enabled).apply();
+            if (!enabled) {
+                announceResult = false;
+                hideBanner();
+            }
+            schedule(4000);
+        }
+        render();
+    }
+
+    private void setExperimental(boolean enabled) {
+        if (enabled == experimental() || installBusy()) { render(); return; }
+        ++channelGeneration;
+        checking = false;
+        announceResult = false;
+        offered = null;
+        shown = "";
+        status = "idle";
+        hideBanner();
+        prefs.edit().putBoolean("experimentalUpdates", enabled).remove("offerBranch").remove("next")
+                .remove("version").remove("sha").remove("bytes").apply();
+        ui.removeCallbacks(periodic);
+        if (automaticChecks()) check(false);
+        else render();
+    }
+
+    private boolean installBusy() { return downloading || installing || awaitingPermission; }
+    private boolean busy() { return checking || installBusy(); }
 
     private void check(boolean automatic) {
         if (closed || busy()) return;
@@ -140,19 +192,21 @@ final class LauncherUpdates {
         checking = true;
         status = "checking";
         render();
+        final long generation = channelGeneration;
+        final boolean selected = experimental();
         worker.execute(() -> {
             try {
-                UpdateFeed.Release result = UpdateFeed.check(current);
-                ui.post(() -> checked(result, true));
-            } catch (Exception e) { ui.post(() -> checked(null, false)); }
+                UpdateFeed.Release result = readRelease.check(current, selected);
+                ui.post(() -> checked(generation, result, true));
+            } catch (Exception e) { ui.post(() -> checked(generation, null, false)); }
         });
     }
 
-    private void checked(UpdateFeed.Release result, boolean success) {
-        if (closed) return;
+    private void checked(long generation, UpdateFeed.Release result, boolean success) {
+        if (closed || generation != channelGeneration) return;
         checking = false;
         long pause = success ? INTERVAL : RETRY;
-        SharedPreferences.Editor edit = prefs.edit().putLong("next", System.currentTimeMillis() + pause);
+        SharedPreferences.Editor edit = prefs.edit().putString("offerBranch", channel()).putLong("next", System.currentTimeMillis() + pause);
         if (success) {
             if (banner != null && (result == null || !shown.equals(result.version))) hideBanner();
             offered = result;
@@ -173,6 +227,7 @@ final class LauncherUpdates {
         if (!menuOpen || closed) return;
         String message;
         switch (status) {
+            case "idle": message = offered == null ? "" : text("A new version is available."); break;
             case "checking": message = text("Checking GitHub for updates…"); break;
             case "offline": message = text("Could not check for updates. Check your internet connection and try again."); break;
             case "download": message = text("Downloading and verifying the update…"); break;
@@ -183,11 +238,12 @@ final class LauncherUpdates {
             default: message = offered == null ? text("You have the latest version.") : text("A new version is available.");
         }
         menuState.accept(HomeContent.data("installed", current, "available", offered == null ? "" : offered.version,
-                "message", message, "busy", busy()));
+                "message", message, "busy", busy(), "automaticChecks", automaticChecks(),
+                "experimentalUpdates", experimental(), "installBusy", installBusy()));
     }
 
     private void notifyAvailable() {
-        if (!foreground || !homeVisible || offered == null || closed || menuOpen || banner != null ||
+        if (!foreground || !homeVisible || !automaticChecks() || offered == null || closed || menuOpen || banner != null ||
                 shown.equals(offered.version) || prefs.getString("dismissed", "").equals(offered.version)) return;
         showBanner(offered.version);
     }

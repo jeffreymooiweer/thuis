@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} t {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Kan ikke endre {0}: {1}",
-  "Kept for: {0}": "Beholdes for: {0}"
+  "Kept for: {0}": "Beholdes for: {0}",
+  "Check for updates automatically": "Se etter oppdateringer automatisk",
+  "Every 6 hours while the launcher is open.": "Hver sjette time mens startskjermen er åpen.",
+  "Experimental updates": "Eksperimentelle oppdateringer",
+  "Choose development or stable releases.": "På for utviklingsversjoner, av for stabile versjoner."
 }

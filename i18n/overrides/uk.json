@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} год {1}",
   "{0} min": "{0} хв",
   "Cannot change {0}: {1}": "Неможливо змінити {0}: {1}",
-  "Kept for: {0}": "Збережено для: {0}"
+  "Kept for: {0}": "Збережено для: {0}",
+  "Check for updates automatically": "Автоматично перевіряти наявність оновлень",
+  "Every 6 hours while the launcher is open.": "Кожні 6 годин, поки відкрито головний екран.",
+  "Experimental updates": "Експериментальні оновлення",
+  "Choose development or stable releases.": "Увімкніть для тестових версій або вимкніть для стабільних."
 }

@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} val. {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Negalima pakeisti {0}: {1}",
-  "Kept for: {0}": "Išsaugota funkcijai: {0}"
+  "Kept for: {0}": "Išsaugota funkcijai: {0}",
+  "Check for updates automatically": "Automatiškai tikrinti, ar yra naujinimų",
+  "Every 6 hours while the launcher is open.": "Kas 6 valandas, kol atvertas pradžios ekranas.",
+  "Experimental updates": "Eksperimentiniai naujinimai",
+  "Choose development or stable releases.": "Įjunkite kūrimo versijoms arba išjunkite stabilioms versijoms gauti."
 }

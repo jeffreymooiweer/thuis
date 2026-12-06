@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} sa {1}",
   "{0} min": "{0} dk",
   "Cannot change {0}: {1}": "{0} değiştirilemiyor: {1}",
-  "Kept for: {0}": "Şunun için korunuyor: {0}"
+  "Kept for: {0}": "Şunun için korunuyor: {0}",
+  "Check for updates automatically": "Güncellemeleri otomatik olarak denetle",
+  "Every 6 hours while the launcher is open.": "Ana ekran açıkken 6 saatte bir.",
+  "Experimental updates": "Deneysel güncellemeler",
+  "Choose development or stable releases.": "Geliştirme sürümleri için açın, kararlı sürümler için kapatın."
 }

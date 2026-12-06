@@ -18,6 +18,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -36,26 +41,33 @@ public class LauncherUpdatesTest {
     private JSONObject release(String version) throws Exception {
         String tag = "v" + version, name = "Thuis-" + version + ".apk";
         return new JSONObject().put("tag_name", tag).put("published_at", "2026-12-01T00:00:00Z")
+            .put("draft",false).put("prerelease",version.contains("-dev")).put("target_commitish",version.contains("-dev")?"dev":"main")
             .put("assets",new JSONArray().put(new JSONObject().put("state","uploaded")
                 .put("name",name).put("size",3).put("digest","sha256:"+HASH)
                 .put("browser_download_url","https://github.com/" + UpdateFeed.PROJECT + "/releases/download/" + tag + "/" + name)));
     }
     @Test public void releasesAreComparedNumericallyIncludingPreviewsAndStable() throws Exception {
-        JSONArray releases = new JSONArray().put(release("0.7.0-dev101")).put(release("0.7.0-dev9"))
-            .put(release("0.8.0-dev1").put("draft",true)).put(release("0.7.0-dev100"));
-        assertEquals("0.7.0-dev101",UpdateFeed.select(releases,"0.7.0-dev99").version);
-        assertNull(UpdateFeed.select(releases,"0.7.0-dev101"));
-        releases.put(release("0.7.0"));
-        assertEquals("0.7.0",UpdateFeed.select(releases,"0.7.0-dev101").version);
-        assertNull(UpdateFeed.select(releases,"0.7.0"));
+        assertTrue(UpdateFeed.compare("0.7.1-dev101","0.7.1-dev99")>0);
+        assertTrue(UpdateFeed.compare("0.7.1","0.7.1-dev101")>0);
+        assertTrue(UpdateFeed.compare("0.7.1-dev48","0.7.0")>0);
+        assertEquals(0, UpdateFeed.compare("0.7.0","0.7.0"));
+        for (boolean experimental : new boolean[]{true,false}) {
+            String version = experimental ? "0.7.1-dev48" : "0.7.0";
+            assertEquals(version,UpdateFeed.published(release(version),version,experimental).version);
+            assertThrows(IOException.class,()->UpdateFeed.published(release(version),version,!experimental));
+            for (String field : new String[]{"draft","prerelease","target_commitish","tag_name","published_at"}) {
+                JSONObject wrong=release(version);
+                wrong.put(field,field.equals("draft")?true:field.equals("prerelease")?!experimental:"");
+                assertThrows(field,IOException.class,()->UpdateFeed.published(wrong,version,experimental));
+            }
+        }
     }
     @Test public void unrelatedAndIncompleteAssetsAreNotUpdates() throws Exception {
         for (String field : new String[]{"digest","browser_download_url","name","size","state"}) {
             JSONObject item = release("0.8.0");
             item.getJSONArray("assets").getJSONObject(0).put(field,"bad");
-            assertNull(field,UpdateFeed.select(new JSONArray().put(item),"0.7.0"));
+            assertThrows(field,IOException.class,()->UpdateFeed.published(item,"0.8.0",false));
         }
-        assertNull(UpdateFeed.select(new JSONArray().put(release("0.8.0").put("published_at","")),"0.7.0"));
         assertFalse(UpdateFeed.trustedDownload(new URL("http://github.com/example")));
         assertFalse(UpdateFeed.trustedDownload(new URL("https://github.com.example.org/test")));
         assertTrue(UpdateFeed.trustedDownload(new URL("https://release-assets.githubusercontent.com/download")));
@@ -77,6 +89,145 @@ public class LauncherUpdatesTest {
     }
 
     @Test @LooperMode(LooperMode.Mode.PAUSED)
+    public void automaticPreferenceSurvivesRestartAndKeepsManualChecksAvailable() throws Exception {
+        ActivityController<Activity> screen = Robolectric.buildActivity(Activity.class).setup();
+        Activity activity = screen.get();
+        FrameLayout root = new FrameLayout(activity);
+        activity.setContentView(root);
+        SharedPreferences prefs = activity.getSharedPreferences("launcher-updates", 0);
+        prefs.edit().putString("offerBranch", "dev").putString("version", "0.7.0-dev49").putString("sha", HASH).putInt("bytes", 3)
+                .putLong("next", System.currentTimeMillis() + LauncherUpdates.INTERVAL).commit();
+        List<JSONObject> states = new ArrayList<>();
+        AtomicInteger requests = new AtomicInteger();
+        UpdateFeed.Source feed = (installed, experimental) -> {
+            requests.incrementAndGet();
+            return new UpdateFeed.Release("0.7.0-dev49", HASH, 3);
+        };
+        LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev48", () -> {}, states::add, feed);
+        try {
+            updates.resume();
+            updates.menuAction(HomeContent.data("op", "open"));
+            assertTrue(states.get(0).getBoolean("automaticChecks"));
+            updates.menuAction(HomeContent.data("op", "setAutomatic", "enabled", false));
+            assertFalse(states.get(states.size()-1).getBoolean("automaticChecks"));
+            awaitCheck(states);
+            assertEquals(1, requests.get());
+            updates.closeMenu();
+            updates.homeVisible(true);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(0, root.getChildCount());
+            updates.close();
+
+            states.clear();
+            prefs.edit().putLong("next", 0L).commit();
+            updates = new LauncherUpdates(activity, root, "0.7.0-dev48", () -> {}, states::add, feed);
+            updates.resume();
+            updates.homeVisible(true);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofHours(7));
+            assertEquals(0, root.getChildCount());
+            updates.menuAction(HomeContent.data("op", "open"));
+            assertFalse(states.get(0).getBoolean("busy"));
+            assertFalse(states.get(0).getBoolean("automaticChecks"));
+            assertEquals(1, requests.get());
+
+            updates.menuAction(HomeContent.data("op", "check"));
+            assertTrue(states.get(states.size()-1).getBoolean("busy"));
+            awaitCheck(states);
+            assertEquals(2, requests.get());
+            assertFalse(states.get(states.size()-1).getBoolean("automaticChecks"));
+            assertEquals("0.7.0-dev49", states.get(states.size()-1).getString("available"));
+            long next = prefs.getLong("next", 0);
+            assertEquals(LauncherUpdates.INTERVAL, next-System.currentTimeMillis(), 1000);
+
+            prefs.edit().putLong("next", 0L).commit();
+            updates.menuAction(HomeContent.data("op", "setAutomatic", "enabled", true));
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+            awaitCheck(states);
+            assertTrue(states.get(states.size()-1).getBoolean("automaticChecks"));
+            assertEquals(3, requests.get());
+        } finally {
+            updates.close();
+            screen.pause().stop().destroy();
+        }
+    }
+
+    @Test @LooperMode(LooperMode.Mode.PAUSED)
+    public void changingBranchDiscardsLateOffersAndKeepsBothPreferences() throws Exception {
+        ActivityController<Activity> screen = Robolectric.buildActivity(Activity.class).setup();
+        Activity activity = screen.get();
+        FrameLayout root = new FrameLayout(activity);
+        SharedPreferences prefs = activity.getSharedPreferences("launcher-updates",0);
+        List<JSONObject> states = new ArrayList<>();
+        List<Boolean> branches = java.util.Collections.synchronizedList(new ArrayList<>());
+        CountDownLatch finishDev = new CountDownLatch(1);
+        UpdateFeed.Source feed = (installed, experimental) -> {
+            branches.add(experimental);
+            if (experimental) finishDev.await(4,TimeUnit.SECONDS);
+            return new UpdateFeed.Release(experimental?"0.7.1-dev49":"0.7.1",HASH,3);
+        };
+        LauncherUpdates updates = new LauncherUpdates(activity,root,"0.7.0",()->{},states::add,feed);
+        try {
+            updates.menuAction(HomeContent.data("op","open"));
+            assertTrue(states.get(0).getBoolean("experimentalUpdates"));
+            updates.menuAction(HomeContent.data("op","setExperimental","enabled",false));
+            finishDev.countDown();
+            awaitCheck(states);
+            assertEquals(java.util.Arrays.asList(true,false),branches);
+            assertEquals("main",prefs.getString("offerBranch",""));
+            assertEquals("0.7.1",prefs.getString("version",""));
+            for (JSONObject state : states) assertNotEquals("0.7.1-dev49",state.optString("available"));
+            updates.menuAction(HomeContent.data("op","setAutomatic","enabled",false));
+            updates.close();
+            states.clear();
+            updates = new LauncherUpdates(activity,root,"0.7.0",()->{},states::add,feed);
+            updates.menuAction(HomeContent.data("op","open"));
+            assertFalse(states.get(0).getBoolean("experimentalUpdates"));
+            assertEquals("0.7.1",states.get(0).getString("available"));
+            updates.menuAction(HomeContent.data("op","setExperimental","enabled",true));
+            assertEquals("",states.get(states.size()-1).getString("available"));
+            assertFalse(prefs.contains("version"));
+            assertEquals(2,branches.size());
+            updates.menuAction(HomeContent.data("op","check"));
+            awaitCheck(states);
+            assertEquals(java.util.Arrays.asList(true,false,true),branches);
+            assertEquals("dev",prefs.getString("offerBranch",""));
+        } finally {
+            finishDev.countDown();
+            updates.close();
+            screen.pause().stop().destroy();
+        }
+    }
+
+    @Test public void aSelfUpdateReopensOnceOnlyForTheNewlyInstalledVersion() throws Exception {
+        ActivityController<Activity> screen=Robolectric.buildActivity(Activity.class).setup();
+        Activity activity=screen.get();
+        SharedPreferences session=activity.getSharedPreferences("store-installer",0);
+        long version=androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(
+                activity.getPackageManager().getPackageInfo(activity.getPackageName(),0));
+        session.edit().putString("package","some.other.app").putLong("version",version).commit();
+        StoreInstallReceiver.reopenUpdatedLauncher(activity);
+        assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+        session.edit().putString("package",activity.getPackageName()).putLong("version",version+1).commit();
+        StoreInstallReceiver.reopenUpdatedLauncher(activity);
+        assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+        session.edit().putLong("version",version).commit();
+        StoreInstallReceiver.reopenUpdatedLauncher(activity);
+        assertEquals(MainActivity.class.getName(),Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
+        StoreInstallReceiver.reopenUpdatedLauncher(activity);
+        assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+        screen.pause().stop().destroy();
+    }
+
+    private static void awaitCheck(List<JSONObject> states) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (states.get(states.size()-1).optBoolean("busy") && System.nanoTime() < deadline) {
+            Thread.sleep(5);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertFalse("The update check did not finish", states.get(states.size()-1).optBoolean("busy"));
+    }
+
+    @Test @LooperMode(LooperMode.Mode.PAUSED)
     public void reminderPreservesFocusAndLaterOnlyDismissesThatVersion() {
         ActivityController<Activity> screen = Robolectric.buildActivity(Activity.class).setup();
         Activity activity = screen.get();
@@ -89,7 +240,7 @@ public class LauncherUpdatesTest {
         assertTrue(tile.requestFocus());
         assertSame(tile, root.findFocus());
         SharedPreferences saved = activity.getSharedPreferences("launcher-updates", 0);
-        saved.edit().putString("version", "0.7.0-dev41").putString("sha", HASH).putInt("bytes", 3)
+        saved.edit().putString("offerBranch", "dev").putString("version", "0.7.0-dev41").putString("sha", HASH).putInt("bytes", 3)
             .putLong("next", System.currentTimeMillis() + LauncherUpdates.INTERVAL).commit();
         int[] opens = {0};
         LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev40", () -> opens[0]++, s -> {});

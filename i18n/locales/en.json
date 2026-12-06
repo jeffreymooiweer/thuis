@@ -2266,5 +2266,9 @@
   "No matching station": "No matching station",
   "Open TV guide": "Open TV guide",
   "Guide from {0}": "Guide from {0}",
-  "The linked guide could not be read. Check the guide source.": "The linked guide could not be read. Check the guide source."
+  "The linked guide could not be read. Check the guide source.": "The linked guide could not be read. Check the guide source.",
+  "Check for updates automatically": "Check for updates automatically",
+  "Every 6 hours while the launcher is open.": "Every 6 hours while the launcher is open.",
+  "Experimental updates": "Experimental updates",
+  "Choose development or stable releases.": "Turn on for development releases or off for stable releases."
 }

@@ -56,5 +56,9 @@
   "{0} min": "{0} मिनट",
   "Cannot change {0}: {1}": "{0} को बदला नहीं जा सकता: {1}",
   "Kept for: {0}": "इसके लिए रखा गया: {0}",
-  "Details for {0}": "{0} की जानकारी"
+  "Details for {0}": "{0} की जानकारी",
+  "Check for updates automatically": "अपडेट अपने आप देखें",
+  "Every 6 hours while the launcher is open.": "होम स्क्रीन खुली रहने पर हर 6 घंटे में।",
+  "Experimental updates": "प्रयोगात्मक अपडेट",
+  "Choose development or stable releases.": "विकास संस्करणों के लिए चालू करें या स्थिर संस्करणों के लिए बंद करें।"
 }

@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} ชม. {1}",
   "{0} min": "{0} นาที",
   "Cannot change {0}: {1}": "ไม่สามารถเปลี่ยน {0} ได้: {1}",
-  "Kept for: {0}": "เก็บไว้สำหรับ: {0}"
+  "Kept for: {0}": "เก็บไว้สำหรับ: {0}",
+  "Check for updates automatically": "ตรวจหาการอัปเดตโดยอัตโนมัติ",
+  "Every 6 hours while the launcher is open.": "ทุก 6 ชั่วโมงขณะที่หน้าจอหลักเปิดอยู่",
+  "Experimental updates": "การอัปเดตทดลอง",
+  "Choose development or stable releases.": "เปิดเพื่อรับรุ่นพัฒนา หรือปิดเพื่อรับรุ่นเสถียร"
 }

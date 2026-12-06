@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} ساعت {1}",
   "{0} min": "{0} دقیقه",
   "Cannot change {0}: {1}": "تغییر {0} ممکن نیست: {1}",
-  "Kept for: {0}": "حفظ‌شده برای: {0}"
+  "Kept for: {0}": "حفظ‌شده برای: {0}",
+  "Check for updates automatically": "بررسی خودکار به‌روزرسانی‌ها",
+  "Every 6 hours while the launcher is open.": "هر ۶ ساعت تا وقتی صفحهٔ اصلی باز است.",
+  "Experimental updates": "به‌روزرسانی‌های آزمایشی",
+  "Choose development or stable releases.": "برای نسخه‌های در حال توسعه روشن کنید و برای نسخه‌های پایدار خاموش کنید."
 }

@@ -18,10 +18,11 @@ import org.json.JSONObject;
 /** Only published release assets from this project can be offered as a launcher update. */
 final class UpdateFeed {
     static final String PROJECT = "jeffreymooiweer/thuis";
-    static final String RELEASES = "https://api.github.com/repos/" + PROJECT + "/releases?per_page=50";
+    private static final String API = "https://api.github.com/repos/" + PROJECT;
     private static final String DOWNLOAD = "https://github.com/" + PROJECT + "/releases/download/";
     private static final Pattern NAME = Pattern.compile("(\\d{1,8})\\.(\\d{1,8})\\.(\\d{1,8})(?:-dev(\\d{1,8}))?");
     static final int MAX_APK = 96 * 1024 * 1024;
+    interface Source { Release check(String installed, boolean experimental) throws Exception; }
 
     static final class Release {
         final String version, url, sha;
@@ -45,40 +46,51 @@ final class UpdateFeed {
         return 0;
     }
 
-    static Release select(JSONArray feed, String installed) {
-        Release best = null;
-        for (int i = 0; i < feed.length(); i++) {
-            JSONObject item = feed.optJSONObject(i);
-            if (item == null || item.optBoolean("draft") || item.optString("published_at", "").isEmpty()) continue;
-            String tag = item.optString("tag_name");
-            if (!tag.startsWith("v") || !NAME.matcher(tag.substring(1)).matches()) continue;
-            String version = tag.substring(1);
-            if (compare(version, installed) <= 0 || (best != null && compare(version, best.version) <= 0)) continue;
-            JSONArray assets = item.optJSONArray("assets");
-            if (assets == null) continue;
-            for (int j = 0; j < assets.length(); j++) {
-                JSONObject asset = assets.optJSONObject(j);
-                if (asset == null || !asset.optString("name").equals("Thuis-" + version + ".apk") ||
-                        !asset.optString("state").equals("uploaded")) continue;
-                long size = asset.optLong("size");
-                String digest = asset.optString("digest");
-                if (size <= 0 || size > MAX_APK || !digest.matches("sha256:[0-9a-f]{64}")) continue;
-                Release candidate = new Release(version, digest.substring(7), (int) size);
-                if (candidate.url.equals(asset.optString("browser_download_url"))) best = candidate;
-            }
-        }
-        return best;
+    static boolean matchesChannel(String version, boolean experimental) {
+        Matcher match = NAME.matcher(version);
+        return match.matches() && (match.group(4) != null) == experimental;
     }
 
-    static Release check(String installed) throws Exception {
-        HttpURLConnection conn = open(new URL(RELEASES));
+    static Release published(JSONObject item, String version, boolean experimental) throws IOException {
+        String branch = experimental ? "dev" : "main";
+        if (!matchesChannel(version, experimental) || !("v" + version).equals(item.optString("tag_name"))
+                || !branch.equals(item.optString("target_commitish")) || item.optBoolean("draft", true)
+                || !Boolean.valueOf(experimental).equals(item.opt("prerelease"))
+                || item.isNull("published_at") || item.optString("published_at").isEmpty())
+            throw new IOException("Release does not match the selected channel");
+        JSONArray assets = item.optJSONArray("assets");
+        for (int j = 0; assets != null && j < assets.length(); j++) {
+            JSONObject asset = assets.optJSONObject(j);
+            if (asset == null || !asset.optString("name").equals("Thuis-" + version + ".apk") ||
+                    !asset.optString("state").equals("uploaded")) continue;
+            long size = asset.optLong("size");
+            String digest = asset.optString("digest");
+            if (size <= 0 || size > MAX_APK || !digest.matches("sha256:[0-9a-f]{64}")) continue;
+            Release candidate = new Release(version, digest.substring(7), (int) size);
+            if (candidate.url.equals(asset.optString("browser_download_url"))) return candidate;
+        }
+        throw new IOException("Published release APK is missing or incomplete");
+    }
+
+    static Release check(String installed, boolean experimental) throws Exception {
+        String branch = experimental ? "dev" : "main";
+        JSONObject channel = getJson(API + "/contents/updates/channel.json?ref=" + branch, "application/vnd.github.raw+json", 2048);
+        String version = channel.getString("version");
+        if (!branch.equals(channel.getString("branch")) || !matchesChannel(version, experimental))
+            throw new IOException("Invalid channel version");
+        if (compare(version, installed) <= 0) return null;
+        return published(getJson(API + "/releases/tags/v" + version, "application/vnd.github+json", 512 * 1024), version, experimental);
+    }
+
+    private static JSONObject getJson(String url, String accept, int limit) throws Exception {
+        HttpURLConnection conn = open(new URL(url));
         try {
-            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("Accept", accept);
             conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
             if (conn.getResponseCode() != 200) throw new IOException("Release feed unavailable");
             ByteArrayOutputStream data = new ByteArrayOutputStream();
-            try (InputStream in = conn.getInputStream()) { copy(in, data, 6 * 1024 * 1024, null); }
-            return select(new JSONArray(data.toString("UTF-8")), installed);
+            try (InputStream in = conn.getInputStream()) { copy(in, data, limit, null); }
+            return new JSONObject(data.toString("UTF-8"));
         } finally { conn.disconnect(); }
     }
 

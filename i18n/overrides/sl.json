@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} h {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Ni mogoče spremeniti {0}: {1}",
-  "Kept for: {0}": "Ohranjeno za: {0}"
+  "Kept for: {0}": "Ohranjeno za: {0}",
+  "Check for updates automatically": "Samodejno preverjaj posodobitve",
+  "Every 6 hours while the launcher is open.": "Vsakih 6 ur, ko je začetni zaslon odprt.",
+  "Experimental updates": "Poskusne posodobitve",
+  "Choose development or stable releases.": "Vklopite za razvojne izdaje, izklopite za stabilne."
 }

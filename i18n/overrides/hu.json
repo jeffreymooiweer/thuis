@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} ó {1}",
   "{0} min": "{0} perc",
   "Cannot change {0}: {1}": "Nem módosítható: {0}. Ok: {1}",
-  "Kept for: {0}": "Megtartva ehhez: {0}"
+  "Kept for: {0}": "Megtartva ehhez: {0}",
+  "Check for updates automatically": "Frissítések automatikus keresése",
+  "Every 6 hours while the launcher is open.": "6 óránként, amíg a kezdőképernyő meg van nyitva.",
+  "Experimental updates": "Kísérleti frissítések",
+  "Choose development or stable releases.": "Bekapcsolva fejlesztői, kikapcsolva stabil verziókat kapsz."
 }

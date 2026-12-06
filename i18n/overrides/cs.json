@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} h {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Nelze změnit {0}: {1}",
-  "Kept for: {0}": "Zachováno pro: {0}"
+  "Kept for: {0}": "Zachováno pro: {0}",
+  "Check for updates automatically": "Automaticky kontrolovat aktualizace",
+  "Every 6 hours while the launcher is open.": "Každých 6 hodin, když je otevřená domovská obrazovka.",
+  "Experimental updates": "Experimentální aktualizace",
+  "Choose development or stable releases.": "Zapnuto pro vývojové verze, vypnuto pro stabilní verze."
 }

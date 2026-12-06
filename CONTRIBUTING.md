@@ -29,11 +29,13 @@ python3 tests/run-browser.py
 
 The GitHub checks also run the host Java tests and audio checks. Public source includes redistributable startup audio. Keep device backups, service accounts, signing credentials and personal test captures local.
 
-## Publish a development preview
+## Branches and releases
 
-1. Change the version in the Android manifest, desktop package, Tauri configuration and Cargo package and lockfile. Increase the Android version code. Use a version such as `0.7.0-dev41`. Commit, push, then create and push its matching tag, such as `v0.7.0-dev41`.
-2. Build the public APK locally with the existing publisher key. Run `python3 build.py --public-audio` and `python3 tools/check-release-apk.py build/Thuis-0.7.0-dev41.apk` using your version.
-3. Create a draft GitHub Release for that tag and attach the verified APK. Mark a development version as a pre-release.
-4. In **Actions → Build installers and publish a release**, choose **Run workflow** and enter the tag. GitHub builds the Windows, Mac and Linux installers around that exact signed APK. It publishes the draft once the packages succeed. A failed build leaves the draft available for a retry.
+Use **dev** for development and as the base for pull requests. Publish a stable release on **main** only when the maintainer explicitly requests it.
 
-The launcher reads published GitHub Releases. Each update must include its versioned APK and the SHA-256 digest that GitHub adds to uploaded assets. Android also checks the package name, higher version code and signing certificate. Private repository assets require authentication and cannot be distributed to a TV by this public update feed.
+1. Choose a version for the release, for example `0.7.1-dev48` on dev or `0.7.1` on main. Increase the Android version code above all previous releases on both channels. Update the Android manifest, desktop package, Tauri configuration and Cargo package and lockfile. Set the same version and the release branch in `updates/channel.json`. Keep that file pointing at the last release between publications.
+2. Build the APK with the existing publisher key using `python3 build.py --public-audio`. Verify it using `python3 tools/check-release-apk.py build/Thuis-VERSION.apk`, substituting the version. Commit the release on its branch, push it, and push the matching tag, such as `v0.7.1-dev48`.
+3. Create a draft GitHub Release for that tag and attach the verified APK. Set its target explicitly to **dev** and mark it as a pre-release for an experimental build. For an approved stable build, target **main** and create a regular release.
+4. In **Actions → Build installers and publish a release**, choose the matching branch and enter the tag. GitHub verifies the channel and signature, builds the desktop installers around the same APK, and publishes them together.
+
+The launcher reads the selected branch’s channel file and checks the corresponding published release and APK digest. An update must have a newer version and match the package name and signing certificate. Changing channels keeps the installed version until a newer release is available there.

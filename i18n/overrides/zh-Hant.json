@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} 小時 {1}",
   "{0} min": "{0} 分鐘",
   "Cannot change {0}: {1}": "無法變更 {0}：{1}",
-  "Kept for: {0}": "為以下功能保留：{0}"
+  "Kept for: {0}": "為以下功能保留：{0}",
+  "Check for updates automatically": "自動檢查更新",
+  "Every 6 hours while the launcher is open.": "主畫面開啟時，每 6 小時檢查一次。",
+  "Experimental updates": "實驗性更新",
+  "Choose development or stable releases.": "開啟可接收開發版，關閉可接收穩定版。"
 }

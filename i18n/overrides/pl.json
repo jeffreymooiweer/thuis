@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} godz. {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Nie można zmienić {0}: {1}",
-  "Kept for: {0}": "Zachowano dla: {0}"
+  "Kept for: {0}": "Zachowano dla: {0}",
+  "Check for updates automatically": "Automatycznie sprawdzaj dostępność aktualizacji",
+  "Every 6 hours while the launcher is open.": "Co 6 godzin, gdy ekran główny jest otwarty.",
+  "Experimental updates": "Aktualizacje eksperymentalne",
+  "Choose development or stable releases.": "Włącz, aby otrzymywać wersje rozwojowe, lub wyłącz, aby otrzymywać wersje stabilne."
 }

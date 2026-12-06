@@ -2,7 +2,7 @@
 
 Thuis is a personal home screen for your TV. It brings your apps, films and live channels together in a layout you can use with a remote. You can also use it just for your apps.
 
-**Development preview.** The TV app runs on Android TV and Google TV starting with Android 8. The desktop installer is for Windows, macOS and Linux. Samsung TVs running Tizen and LG TVs running webOS are planned for the future.
+The TV app runs on Android TV and Google TV starting with Android 8. The desktop installer is for Windows, macOS and Linux. Samsung TVs running Tizen and LG TVs running webOS are planned for the future.
 
 ## Put Thuis on your TV
 
@@ -23,9 +23,11 @@ The full file names start with **Thuis-Installer** and include the version. If y
 
 ## Update the TV app
 
-Thuis checks GitHub for new releases, including development previews. A reminder appears in the upper-right corner of the home screen. Choose **View update** to see the available version in Settings. Choose **Install update** when you are ready and confirm the installation in Android.
+By default, Thuis checks GitHub for new releases every six hours while the launcher is open. If a check fails, Thuis tries again after 30 minutes. When you return to Thuis, it checks if one is due. A reminder appears in the upper-right corner of the home screen when an update is available. Choose **View update** to see the details, then **Install update** when you are ready. Android asks you to confirm.
 
-You can also open **Settings → Help and guidance** and expand **Launcher updates**. The versions, check result and installation button appear in that menu. Choose **Check now** to check again. If Android asks for permission, allow Thuis to install updates and return to the launcher. Choosing **Later** on the reminder hides it for that version.
+To change this, open **Settings → Help and guidance → Launcher updates**. Turn **Check for updates automatically** on or off. With it off, choose **Check now** whenever you want to look for an update.
+
+**Experimental updates** is on by default. With it on, Thuis offers development releases from **dev**. Turn it off to receive stable releases from **main**. Both settings are saved on your TV. When you change channels, your installed version stays in place until the selected channel offers a newer one. After you confirm an update, Thuis reopens on supported TVs. If Android asks for permission, allow Thuis to install updates and return to the launcher. Choosing **Later** on a reminder hides it for that version.
 
 If you have dev39 or earlier, use **Update** in the desktop installer once. If dev40 shows an update but cannot install it on your TV, use the same desktop option to install dev41. After that, you can update from the TV.
 

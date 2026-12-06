@@ -63,5 +63,9 @@
   "Light plus documented analytics and feedback components.": "En plus du nettoyage léger : composants documentés de statistiques et de rapports de problèmes.",
   "This scan checks packages, not consent or network traffic. No result means neither spyware-free nor infected.": "Cette analyse vérifie les applications installées. Elle ne peut ni vérifier votre consentement ou le trafic réseau, ni confirmer ou exclure la présence de logiciels espions.",
   "Review the recognition service below. Disabling only its consent screen does not stop the service.": "Examinez le service de reconnaissance ci-dessous. Désactiver uniquement son écran de consentement ne suffit pas à arrêter le service.",
-  "Select apps to disable. Open a name to read the consequences.": "Cochez les applications à désactiver. Cliquez sur un nom pour connaître les conséquences."
+  "Select apps to disable. Open a name to read the consequences.": "Cochez les applications à désactiver. Cliquez sur un nom pour connaître les conséquences.",
+  "Check for updates automatically": "Rechercher automatiquement les mises à jour",
+  "Every 6 hours while the launcher is open.": "Toutes les 6 heures lorsque l’écran d’accueil est ouvert.",
+  "Experimental updates": "Mises à jour expérimentales",
+  "Choose development or stable releases.": "Activez pour les versions de développement, désactivez pour les versions stables."
 }

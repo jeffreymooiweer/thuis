@@ -56,5 +56,9 @@
   "{0} min": "{0} мин",
   "{0} niet beschikbaar": "{0} није доступно",
   "Cannot change {0}: {1}": "Није могуће променити {0}: {1}",
-  "Kept for: {0}": "Задржано за: {0}"
+  "Kept for: {0}": "Задржано за: {0}",
+  "Check for updates automatically": "Аутоматски проверавај ажурирања",
+  "Every 6 hours while the launcher is open.": "Сваких 6 сати док је почетни екран отворен.",
+  "Experimental updates": "Експериментална ажурирања",
+  "Choose development or stable releases.": "Укључите за развојне верзије, искључите за стабилне."
 }

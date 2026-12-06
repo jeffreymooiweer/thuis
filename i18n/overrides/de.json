@@ -71,5 +71,9 @@
   "Light plus documented analytics and feedback components.": "Zusätzlich zu den einfachen Vorschlägen: dokumentierte Analyse- und Feedbackkomponenten.",
   "Provides the built-in manual, help pages or support guide.": "Stellt die integrierte Bedienungsanleitung, Hilfeseiten oder Support-Anleitung bereit.",
   "This scan checks packages, not consent or network traffic. No result means neither spyware-free nor infected.": "Dieser Scan prüft installierte Apps. Er kann weder die Zustimmung noch den Netzwerkverkehr überprüfen und Spyware weder nachweisen noch ausschließen.",
-  "Review the recognition service below. Disabling only its consent screen does not stop the service.": "Prüfen Sie unten den Erkennungsdienst. Das Deaktivieren allein des Zustimmungsbildschirms beendet diesen Dienst nicht."
+  "Review the recognition service below. Disabling only its consent screen does not stop the service.": "Prüfen Sie unten den Erkennungsdienst. Das Deaktivieren allein des Zustimmungsbildschirms beendet diesen Dienst nicht.",
+  "Check for updates automatically": "Automatisch nach Updates suchen",
+  "Every 6 hours while the launcher is open.": "Alle 6 Stunden, solange der Launcher geöffnet ist.",
+  "Experimental updates": "Experimentelle Updates",
+  "Choose development or stable releases.": "Ein für Entwicklungsversionen, aus für stabile Versionen."
 }

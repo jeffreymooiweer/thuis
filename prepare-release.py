@@ -28,7 +28,7 @@ for folder in ['app/src','desktop/src','desktop/tests','desktop/resources','.git
 files.extend((ROOT/'tests').glob('*Test.java'))
 browsers=['navigation','store','onboarding','native-handoff','i18n','usability','dutch-ui','setup','browse','discovery','xtream','lineups','variants','live-tv','live-ux','home-cinema','preview-fade','intro-local','single-layout','visual-polish','title-logos','requests','combined-guide','continuous-guide','tuner-guide','toggle-switches','home-tv','programme-metadata']
 files.extend(ROOT/'tests'/f'{name}.test.cjs' for name in browsers+['core','config','guide','sports','search-model','live-text'])
-for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md','CONTRIBUTING.md','SECURITY.md',
+for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md','CONTRIBUTING.md','SECURITY.md','updates/channel.json',
  'build.py','preview.py','prepare-release.py','tests/run-java.py','tests/settings-navigation.cjs','tests/run-browser.py','tests/startup-audio.test.py','tests/desktop-smoke.cjs','tests/desktop-i18n.cjs',
  'tools/check-release-apk.py','tools/stage-desktop.py','tests/ManagementCryptoProbe.java','tests/RecordingCopyProbe.java','tools/build-tv-screens.cjs','tools/legacy-webview.js','tools/check-locales.py','tools/build-locales.py','tools/generate-startup-audio.py','tools/startup-snap.json','tools/startup_audio.py','tools/prepare-startup-snap.py','tools/generate-channel-order.py','tools/import-channel-feeds.py',
  'settings.gradle','build.gradle','gradle.properties','gradlew','gradlew.bat','app/build.gradle','app/gradle.lockfile',

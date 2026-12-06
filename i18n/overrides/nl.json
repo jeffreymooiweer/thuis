@@ -864,5 +864,9 @@
   "No matching station": "Geen gidszender gekoppeld",
   "Open TV guide": "Tv-gids openen",
   "Guide from {0}": "Gids van {0}",
-  "The linked guide could not be read. Check the guide source.": "De gekoppelde gids is niet bereikbaar. Controleer de gidsbron."
+  "The linked guide could not be read. Check the guide source.": "De gekoppelde gids is niet bereikbaar. Controleer de gidsbron.",
+  "Check for updates automatically": "Automatisch controleren op updates",
+  "Every 6 hours while the launcher is open.": "Elke 6 uur zolang het startscherm actief is.",
+  "Experimental updates": "Experimentele updates",
+  "Choose development or stable releases.": "Aan voor ontwikkelversies, uit voor stabiele versies."
 }

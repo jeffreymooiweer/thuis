@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} st. {1}",
   "{0} min": "{0} min",
   "Cannot change {0}: {1}": "Nevar mainīt {0}: {1}",
-  "Kept for: {0}": "Saglabāts funkcijai: {0}"
+  "Kept for: {0}": "Saglabāts funkcijai: {0}",
+  "Check for updates automatically": "Automātiski pārbaudīt atjauninājumus",
+  "Every 6 hours while the launcher is open.": "Ik pēc 6 stundām, kamēr ir atvērts sākuma ekrāns.",
+  "Experimental updates": "Eksperimentālie atjauninājumi",
+  "Choose development or stable releases.": "Ieslēdziet izstrādes versijām vai izslēdziet stabilajām versijām."
 }

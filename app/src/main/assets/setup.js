@@ -160,7 +160,11 @@ root.ThuisSetup={create(ctx){
       versions.id='launcherUpdateVersions';status.id='launcherUpdateStatus';status.setAttribute('role','status');
       const check=modalButton(tr("Check now"),'checkLauncherUpdate'),install=modalButton(tr("Install update"),'installLauncherUpdate',true);
       check.id='launcherUpdateCheck';install.id='launcherUpdateInstall';install.hidden=true;
-      buttons.append(install,check);details.append(versions,status,buttons);list.append(toggle,details);
+      const automatic=setting(tr("Check for updates automatically"),tr("Every 6 hours while the launcher is open."),true,'automaticLauncherUpdates');
+      automatic.id='launcherAutomaticUpdates';automatic.hidden=true;
+      const experimental=setting(tr("Experimental updates"),tr("Choose development or stable releases."),true,'experimentalLauncherUpdates');
+      experimental.id='launcherExperimentalUpdates';experimental.hidden=true;
+      buttons.append(install,check);details.append(versions,status,buttons,automatic,experimental);list.append(toggle,details);
       if(expandUpdates)toggleUpdates(true);
     }
     list.append(setting(tr("Installatiewizard"),tr('Connect services and personalise your home screen step by step'),'›','wizard'),setting(tr("Over Thuis"),tr("Versie, privacy en bronvermelding"),'›','about'));actions(m,[modalButton(tr("Terug"),'close')]);focusModal();}
@@ -173,9 +177,11 @@ root.ThuisSetup={create(ctx){
     details.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
     toggle.querySelector('.setting-value').textContent=open?'−':'+';
     if(open){
-      document.getElementById('launcherUpdateStatus').textContent=tr("Checking GitHub for updates…");
+      document.getElementById('launcherUpdateStatus').textContent='';
       document.getElementById('launcherUpdateInstall').hidden=true;
       document.getElementById('launcherUpdateCheck').setAttribute('aria-disabled','true');
+      document.getElementById('launcherAutomaticUpdates').hidden=true;
+      document.getElementById('launcherExperimentalUpdates').hidden=true;
     }
     request('launcherUpdates',{op:open?'open':'close'});
   }
@@ -193,6 +199,13 @@ root.ThuisSetup={create(ctx){
     if(data.available)versions.push(tr("Available version: {0}",data.available));
     document.getElementById('launcherUpdateVersions').textContent=versions.join('\n');
     document.getElementById('launcherUpdateStatus').textContent=data.message;
+    const automatic=document.getElementById('launcherAutomaticUpdates');
+    automatic.setAttribute('aria-checked',String(data.automaticChecks));
+    automatic.hidden=false;
+    const experimental=document.getElementById('launcherExperimentalUpdates');
+    experimental.setAttribute('aria-checked',String(data.experimentalUpdates));
+    experimental.setAttribute('aria-disabled',String(data.installBusy));
+    experimental.hidden=false;
     const install=document.getElementById('launcherUpdateInstall'),check=document.getElementById('launcherUpdateCheck');
     if(!data.available&&document.activeElement===install)check.focus();
     install.hidden=!data.available;
@@ -214,6 +227,10 @@ root.ThuisSetup={create(ctx){
     const p=layout(),id=node?.dataset.id,provider=node?.dataset.provider;
     switch(name){
       case 'launcherUpdates':toggleUpdates();return true;
+      case 'automaticLauncherUpdates':case 'experimentalLauncherUpdates':
+        if(node.getAttribute('aria-disabled')!=='true')
+          request('launcherUpdates',{op:name==='automaticLauncherUpdates'?'setAutomatic':'setExperimental',enabled:node.getAttribute('aria-checked')!=='true'});
+        return true;
       case 'checkLauncherUpdate':case 'installLauncherUpdate':
         if(node.getAttribute('aria-disabled')!=='true')request('launcherUpdates',{op:name==='checkLauncherUpdate'?'check':'install'});
         return true;

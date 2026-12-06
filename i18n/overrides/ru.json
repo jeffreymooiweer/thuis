@@ -55,5 +55,9 @@
   "{0} u {1}": "{0} ч {1}",
   "{0} min": "{0} мин",
   "Cannot change {0}: {1}": "Невозможно изменить {0}: {1}",
-  "Kept for: {0}": "Сохранено для: {0}"
+  "Kept for: {0}": "Сохранено для: {0}",
+  "Check for updates automatically": "Автоматически проверять обновления",
+  "Every 6 hours while the launcher is open.": "Каждые 6 часов, пока открыт главный экран.",
+  "Experimental updates": "Экспериментальные обновления",
+  "Choose development or stable releases.": "Включите для тестовых версий или выключите для стабильных."
 }
