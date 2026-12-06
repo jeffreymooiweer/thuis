@@ -8,4 +8,4 @@ API field names, action identifiers and stored configuration values do not chang
 
 The local `dutch-ui` browser suite visits 47 screen states, scans visible controls and accessibility labels for old English UI text, checks horizontal fit and focus at 960×540, 1280×720, 1920×1080 and 3840×2160, and verifies that an already requested title cannot be submitted again. Provider title/description preservation is asserted separately. Existing browser, Java and native Android suites cover the service and playback flows. These are local fixtures, not a claim of physical playback testing on every television.
 
-There is no language picker or complete multilingual resource system yet. A future language choice must continue to separate presentation text from protocol values and provider content. Public-source exports contain only distributable audio; the owner's personal intro sound remains a local build override.
+In dev14, there was no language picker or complete multilingual resource system yet. The owner's intro sound was a local build override at that time.

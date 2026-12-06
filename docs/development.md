@@ -17,7 +17,9 @@ pnpm package
 
 `build.py` builds and signs `build/Thuis-<version>.apk`. On a new checkout it generates a private development key in `.signing/`. Keep that directory private and backed up: Android requires a matching signer to update an installed package. A newly generated key cannot update an APK signed elsewhere. `prepare-release.py` stages only the current verified APK in `desktop/payload` and exports an allowlisted source tree/ZIP.
 
-For a personal click sound, run `python3 tools/prepare-startup-snap.py path/to/click.wav`. This trims silence and normalizes the supplied PCM16 recording without adding echo, then stores it under the ignored `.local-audio/` directory. Ordinary `python3 build.py`, Gradle builds and the browser preview use this local resource override. Regenerating the bundled sounds does not replace it. The build verifies the packaged audio against the chosen source. Use `--public-audio` for distribution; release staging rejects APKs containing local sounds. `python3 prepare-release.py --source-only` exports source without staging or changing an APK.
+The intro uses the original dot click in `app/src/main/res/raw/startup_dot.wav`. Release APKs and desktop installers include this recording. `tools/generate-startup-audio.py` regenerates the opening chord. GitHub checks both sounds in the signed APK before packaging the installers.
+
+To try a different click locally, run `python3 tools/prepare-startup-snap.py path/to/click.wav`. It trims and normalizes the supplied PCM16 recording and stores it in the ignored `.local-audio/` directory. Ordinary `python3 build.py`, Gradle builds and the browser preview pick up this override. Use `--public-audio` to build with the bundled recordings for distribution. `python3 prepare-release.py --source-only` exports just the source.
 
 The default installer targets are Windows x64 portable EXE, macOS x64/arm64 ZIP and Linux x64 tar.gz. For the Linux `.deb` installer (Zorin OS, Ubuntu and Debian-based distributions) and the portable archive, run `pnpm exec electron-builder --linux --x64 --config electron-builder.linux.cjs --publish never` from `desktop/`. This configuration also provides readable installed resources, translated application-menu names and AppArmor integration. Desktop packages are not code-signed/notarised unless the maintainer configures the relevant platform signing. Build/CI success does not imply physical testing of those operating systems or television models.
 
@@ -62,6 +64,6 @@ Version names in `app/src/main/AndroidManifest.xml` and `desktop/package.json` m
 
 ## Public source export
 
-`prepare-release.py` uses an explicit allowlist. It rejects private workspace paths, private keys and common credential patterns. Source excludes `test-results`, `.signing`, local caches, generated builds, device dumps, old research helpers, server credentials and uploaded reference material. The archive includes original audio generators and applicable third-party credits.
+`prepare-release.py` uses an explicit allowlist. It rejects private workspace paths, private keys and common credential patterns. Source excludes `test-results`, `.signing`, local caches, generated builds, device dumps, old research helpers, server credentials and private reference files. The archive includes the two bundled sounds, the opening chord generator and the audio credits.
 
 Review the generated `build/public-source/home-atv` tree before the initial push. Run checks from that tree too; a clean export must build without relying on hidden workspace files. Keep personal development notes outside the public export.

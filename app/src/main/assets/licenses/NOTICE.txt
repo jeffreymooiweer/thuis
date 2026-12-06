@@ -37,5 +37,7 @@ com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 org.jetbrains.kotlin:kotlin-stdlib:2.2.10
 org.jetbrains:annotations:13.0
 
-Original Thuis code and sounds: MIT, see the repository LICENSE.
+The repository MIT license covers the original Thuis code and synthesized opening chord.
+The intro dot uses the supplied “Nintendo Switch Snap Sound Effect” recording.
+See ../art/CREDITS.txt for the audio credits.
 Provider branding and demo movie artwork: see ../art/CREDITS.txt.

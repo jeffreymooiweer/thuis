@@ -1,9 +1,8 @@
 {
-  "generator": "tools/generate-startup-audio.py",
-  "license": "MIT",
-  "durationSeconds": 1.08,
-  "rate": 44100,
+  "source": "Nintendo Switch Snap Sound Effect",
+  "durationSeconds": 1.1032083333333333,
+  "rate": 48000,
   "channels": 2,
-  "outputSha256": "9626523bbfcdad74084803c88530abd3cd0be2163ed0a2c0c2e442fea8830d6f",
-  "processing": "Original synthesized click with short stereo reflections; no sampled audio."
+  "outputSha256": "556cbe92589da5d7f7b297d0ad2d5b4668413d012773dfc744a5d8bcade23c47",
+  "processing": "Silence trim, uniform gain and short boundary fades."
 }

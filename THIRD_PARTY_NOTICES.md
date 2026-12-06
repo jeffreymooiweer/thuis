@@ -15,7 +15,7 @@ Optional programme enrichment uses the user's connected TMDB-based catalogue and
 - Jellyfin icon: the [Jellyfin branding guidelines](https://jellyfin.org/docs/general/contributing/branding/) and the upstream [jellyfin-ux repository](https://github.com/jellyfin/jellyfin-ux) apply.
 - Installed application icons and connected-library artwork are supplied at runtime by the user's installed apps/media servers; they are not part of the source license.
 - TMDB metadata, images and logo remain subject to [TMDB's terms and attribution requirements](https://developer.themoviedb.org/docs/faq). This product uses the TMDB API but is not endorsed or certified by TMDB. The bundled TMDB mark identifies the metadata source; catalogue film and person images are fetched at runtime, not relicensed under MIT.
-- The two startup sounds are original synthesis from `tools/generate-startup-audio.py`, under MIT. No Nintendo recording or other user-supplied reference recording is included in the public distribution.
+- The opening chord is original Thuis synthesis under MIT. The click that plays when the dot appears comes from the supplied “Nintendo Switch Snap Sound Effect” recording. Rights in that recording remain with its respective owner.
 
 ## Dependencies and tooling
 

@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
+from startup_audio import verify_apk_sounds
 
 root = Path(__file__).resolve().parents[1]
 android = '{http://schemas.android.com/apk/res/android}'
@@ -23,4 +25,7 @@ package = next(line for line in badging.splitlines() if line.startswith('package
 for key, value in [('name', manifest.attrib['package']), ('versionCode', manifest.attrib[android+'versionCode']), ('versionName', version)]:
     if f"{key}='{value}'" not in package:
         raise SystemExit(f'APK {key} does not match the source manifest.')
-print(f'Verified {apk.name} and the Thuis release certificate.')
+resources = subprocess.check_output([sdk / 'aapt2', 'dump', 'resources', apk], text=True)
+with zipfile.ZipFile(apk) as archive:
+    verify_apk_sounds(archive, resources, public=True)
+print(f'Verified {apk.name}, the Thuis release certificate and both bundled startup sounds.')

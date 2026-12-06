@@ -27,7 +27,7 @@ python3 tests/run-browser.py
 ./gradlew --no-daemon :app:testDebugUnitTest
 ```
 
-The GitHub checks also run the host Java tests and audio checks. Public source includes redistributable startup audio. Keep device backups, service accounts, signing credentials and personal test captures local.
+The GitHub checks also run the host Java tests and audio checks. The release check compares both sounds in the signed APK with the bundled WAV files. Keep device backups, service accounts, signing credentials and personal test captures local.
 
 ## Branches and releases
 

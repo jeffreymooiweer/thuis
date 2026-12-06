@@ -5,9 +5,9 @@ Set THUIS_JAVA_HOME and THUIS_ANDROID_SDK to use another installation.
 This script only builds local files. It never connects to or changes a TV.
 """
 from pathlib import Path
-import argparse, hashlib, json, os, re, secrets, shutil, subprocess, sys, zipfile
+import argparse, hashlib, json, os, secrets, shutil, subprocess, sys, zipfile
 import xml.etree.ElementTree as ET
-from tools.startup_audio import sound_path, LOCAL
+from tools.startup_audio import sound_path, verify_apk_sounds, LOCAL
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--public-audio',action='store_true',help='Use only the bundled sounds, ignoring optional local audio.')
@@ -61,17 +61,10 @@ final=OUT/('Thuis-'+VERSION+'.apk')
 run(([JAVA/'bin/java.exe','-jar',BUILD_TOOLS/'lib/apksigner.jar'] if os.name=='nt' else [BUILD_TOOLS/'apksigner'])+['sign','--ks',keystore,'--ks-pass','file:'+str(password),'--ks-key-alias','thuis','--out',final,aligned])
 verification=run(([JAVA/'bin/java.exe','-jar',BUILD_TOOLS/'lib/apksigner.jar'] if os.name=='nt' else [BUILD_TOOLS/'apksigner'])+['verify','--verbose','--print-certs',final])
 (OUT/'apk-verification.txt').write_text(verification)
-audio_hashes={};audio_resources={}
 resources=run([BUILD_TOOLS/('aapt2'+EXT),'dump','resources',final])
 with zipfile.ZipFile(final) as apk:
-    for name in ('startup.wav','startup_dot.wav'):
-        entry=re.search(r'\braw/'+re.escape(Path(name).stem)+r'\s*\n\s*\(\) \(file\) (\S+)',resources)
-        if not entry:raise SystemExit('Missing startup audio resource: '+name)
-        audio_resources[name]=entry.group(1)
-        expected=sound_path(name,args.public_audio).read_bytes()
-        if apk.read(audio_resources[name])!=expected:
-            raise SystemExit('Packaged startup sound does not match the selected local/public resource: '+name)
-        audio_hashes[name]=hashlib.sha256(expected).hexdigest()
+    audio_resources=verify_apk_sounds(apk, resources, public=args.public_audio)
+    audio_hashes={name:hashlib.sha256(apk.read(entry)).hexdigest() for name,entry in audio_resources.items()}
 summary={'apk':str(final),'bytes':final.stat().st_size,'sha256':hashlib.sha256(final.read_bytes()).hexdigest(),'minSdk':26,'targetSdk':32,'version':VERSION,'package':'nl.thuis.launcher','startupAudioSha256':audio_hashes,'startupAudioResources':audio_resources,'localStartupAudio':any(sound_path(name,args.public_audio).is_relative_to(LOCAL) for name in audio_hashes)}
 (OUT/'build-info.json').write_text(json.dumps(summary,indent=2))
 print(json.dumps(summary,indent=2))

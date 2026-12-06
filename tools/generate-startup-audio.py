@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Original Thuis reveal sound. Deterministic stereo PCM, no samples/dependencies.
-
-Both the reveal and dot click are synthesized from oscillators and seeded noise.
-No third-party audio samples are distributed.
-Run from any directory; outputs are bundled Android resources.
-"""
+"""Regenerate the synthesized Thuis reveal. The dot click is a recorded asset."""
 from array import array
 from pathlib import Path
 import json
@@ -92,29 +87,5 @@ def save(name, channels):
             'rmsDb': round(20 * math.log10(math.sqrt(energy / (2 * count))), 1),
             'decodedBytes': len(pcm) * 2}
 
-
-
-def dot_click():
-    channels = bed(1.08)
-    rng = random.Random(7319)
-    source = []
-    previous = 0.0
-    for i in range(round(.12 * RATE)):
-        t = i / RATE
-        noise = rng.uniform(-1, 1)
-        high = noise - previous
-        previous = noise
-        attack = min(1, t / .0009)
-        sample = attack * (high * math.exp(-t * 230) * .72 + math.sin(TAU * 1650 * t) * math.exp(-t * 95) * .36 + math.sin(TAU * 320 * t) * math.exp(-t * 80) * .25)
-        source.append(sample)
-    place(channels, source)
-    for delay, gain, pan in [(0.047,.19,-.6),(.089,.13,.6),(.143,.08,-.3),(.224,.045,.4),(.337,.022,-.5),(.490,.012,.5)]:
-        place(channels, source, delay, gain, pan)
-    return channels
-
 if __name__ == '__main__':
-    results = [save('startup.wav', reveal()), save('startup_dot.wav', dot_click())]
-    import hashlib
-    metadata = {'generator': 'tools/generate-startup-audio.py', 'license': 'MIT', 'durationSeconds': results[1]['seconds'], 'rate': RATE, 'channels': 2, 'outputSha256': hashlib.sha256((OUT/'startup_dot.wav').read_bytes()).hexdigest(), 'processing': 'Original synthesized click with short stereo reflections; no sampled audio.'}
-    (OUT.parents[4]/'tools/startup-snap.json').write_text(json.dumps(metadata, indent=2)+'\n')
-    print(json.dumps(results, indent=2))
+    print(json.dumps([save('startup.wav', reveal())], indent=2))
