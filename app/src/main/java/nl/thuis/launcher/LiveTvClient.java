@@ -34,6 +34,7 @@ final class LiveTvClient {
     static synchronized void tunerChannelsChanged(){if(instance!=null)instance.invalidateTunerChannels();}
     void invalidateTunerChannels(){tunerGeneration.incrementAndGet();cachedTuner=null;}
     private final TunerGuideLinks tunerLinks;
+    private final MediaTekGuide mediaTekGuide;
     private final Map<String,String> tunerInputs=new ConcurrentHashMap<>();
     static final class Source {
         volatile List<LiveTvData.Channel> rawChannels=Collections.emptyList();volatile JSONArray rawPrograms=new JSONArray();
@@ -54,6 +55,7 @@ final class LiveTvClient {
     }
     private LiveTvClient(Context c){this(c,null,null,null);}
     LiveTvClient(Context c,LiveTvDiskCache channels,LiveTvDiskCache logos,Transport transport){
+        mediaTekGuide=new MediaTekGuide(c.getClassLoader());
         context=c;tunerLinks=new TunerGuideLinks(c.getSharedPreferences("tuner-guide-links",Context.MODE_PRIVATE));secrets=new SecretStore(c);this.transport=transport==null?new Transport(){
             public byte[] get(Source source,String url,int max)throws Exception{return fetchNetwork(source,url,max);}
             public InputStream guide(Source source,String url)throws Exception{return openGuide(source,url);}
@@ -454,19 +456,26 @@ final class LiveTvClient {
         String[] core={TvContract.Channels._ID,TvContract.Channels.COLUMN_DISPLAY_NAME,TvContract.Channels.COLUMN_DISPLAY_NUMBER};
         String[] dvb={core[0],core[1],core[2],TvContract.Channels.COLUMN_ORIGINAL_NETWORK_ID,
             TvContract.Channels.COLUMN_TRANSPORT_STREAM_ID,TvContract.Channels.COLUMN_SERVICE_ID};
+        String[] typed=Arrays.copyOf(dvb,dvb.length+1);
+        typed[dvb.length]=TvContract.Channels.COLUMN_TYPE;
         Cursor cursor;
-        try { cursor=context.getContentResolver().query(uri,dvb,null,null,null); }
+        try { cursor=context.getContentResolver().query(uri,typed,null,null,null); }
         catch (IllegalArgumentException | android.database.sqlite.SQLiteException unsupported) {
-            cursor=context.getContentResolver().query(uri,core,null,null,null);
+            try { cursor=context.getContentResolver().query(uri,dvb,null,null,null); }
+            catch (IllegalArgumentException | android.database.sqlite.SQLiteException missingDvb) {
+                cursor=context.getContentResolver().query(uri,core,null,null,null);
+            }
         }
         List<LiveTvData.Channel> list=new ArrayList<>();
         Set<String> names=new HashSet<>(), repeated=new HashSet<>();
         try (Cursor c=cursor) {
             if(c==null)return list;
             int network=c.getColumnIndex(dvb[3]), transport=c.getColumnIndex(dvb[4]), service=c.getColumnIndex(dvb[5]);
+            int type=c.getColumnIndex(TvContract.Channels.COLUMN_TYPE);
             while(list.size()<LiveTvData.MAX_CHANNELS && c.moveToNext()) {
                 String row=c.getString(0);
                 LiveTvData.Channel channel=new LiveTvData.Channel(id,row,c.getString(1),c.getString(2),"",row,TvContract.buildChannelUri(c.getLong(0)).toString(),false);
+                if(type>=0 && !c.isNull(type))channel.tunerType=c.getString(type);
                 String name=XmlTvStations.matchName(channel.title);
                 if(!names.add(name))repeated.add(name);
                 channel.tunerStationKey="row:"+row+":"+channel.title;
@@ -542,6 +551,11 @@ final class LiveTvClient {
     }
     private TunerGuide.Result tunerSchedule(String id,List<LiveTvData.Channel> visible,long from,long to,int maximum){
         TunerGuide.Result result=new TunerGuide(context.getContentResolver()).read(visible,from,to,maximum);
+        String inputId=tunerInputs.get(id);
+        if(inputId!=null && inputId.startsWith("com.sony.")){
+            try { result.cableWarning=mediaTekGuide.supplement(result.programs,visible,from,to,maximum); }
+            catch (JSONException e) { result.failed++; }
+        }
         try{
             JSONObject settings=tunerLinks.settings(id);
             String feed=settings.optString("source");

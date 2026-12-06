@@ -14,18 +14,21 @@ const assert=require('node:assert/strict'),{chromium}=require('../desktop/node_m
     else if(q.op==='tunerChannels')out={channels:[{id,name:'NPO 1',number:'1',station:matchStation}],next:-1};
     else if(q.op==='tunerStations')out={stations:[{id:'one',name:'NPO 1 NL'}],next:-1};
     else if(q.op==='setTunerStation'){matchStation=q.station;out={saved:true};}
-    else out={sources:[{id:sourceId,name:'Digitaal',type:'builtin',configured:true}]};
+    else out={sources:[{id:sourceId,name:'Digitaal',type:'builtin',configured:true,hasSystemGuide:true}]};
     send('liveTv',{...out,requestId:q.requestId});
    }
    if(action==='catalog'&&q.op==='live'){
     const start=Math.floor(Date.now()/1800000)*1800000;const data={requestId:q.requestId,channels:window.noChannels?[]:[channel],programs:[],offset:0,total:window.noChannels?0:1,next:-1,start,end:start+10800000,indexOnly:!!q.indexOnly};
-    if(!q.indexOnly){data.guideStatus=tunerState;if(tunerState==='restricted')data.hasSystemGuide=true;if(tunerState==='available')data.programs=[{id:'broadcast',channel:id,title:'Journaal',start,end:start+3600000}];else{data.warning=tunerState==='restricted'?"The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings.":"The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide.";data.openSystem=true;}}
+    if(!q.indexOnly){data.guideStatus=tunerState;if(tunerState==='restricted')data.hasSystemGuide=true;if(tunerState==='available')data.programs=[{id:'broadcast',channel:id,title:'Journaal',start,end:start+3600000}];else{data.warning=tunerState==='restricted'?"The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings.":"Geen programma-informatie";data.openSystem=true;}}
     send('catalog',data);
    }
   }};
  });
  await page.goto(process.env.THUIS_PREVIEW_URL);await page.waitForFunction(()=>window.__thuis);await page.locator('#navLive').click();await page.waitForSelector('.catalog-warning');
- assert((await page.locator('.catalog-warning').innerText()).includes('De tv deelt nog geen'));assert.equal(await page.locator('.guide-channel').count(),1);
+ assert((await page.locator('.catalog-warning').innerText()).includes('Geen programma-informatie'));assert.equal(await page.locator('.guide-channel').count(),1);
+ assert.equal(await page.locator('[data-action="browse:sonyNow"]').count(),0);
+ await page.locator('[data-action="browse:sonyGuide"]').click();
+ assert.equal(await page.evaluate(()=>calls.find(c=>c.action==='openSystemGuide').sourceId),'tuner_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
  assert.equal(await page.locator('.guide-load-status > span').first().textContent(),'Zenders · 1','An exhausted channel list shows the count without promising more channels');
  await page.locator('.guide-channel').first().focus();const focus=await page.locator(':focus').getAttribute('data-id');
  await page.evaluate(()=>{tunerState='available';onNativeEvent('tvListingsChanged',{});});await page.waitForSelector('.guide-program');assert((await page.locator('.guide-program').innerText()).includes('Journaal'));assert.equal(await page.locator(':focus').getAttribute('data-id'),focus);
@@ -39,7 +42,7 @@ const assert=require('node:assert/strict'),{chromium}=require('../desktop/node_m
  await page.waitForFunction(()=>matchStation==='one'&&document.activeElement?.dataset.entryId==='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
  await page.keyboard.press('Escape');await page.locator('#tunerGuideFeed').waitFor();await page.keyboard.press('Escape');await page.locator('#modalScrim').waitFor({state:'hidden'});
  await page.evaluate(()=>{window.noChannels=true;onNativeEvent('tvListingsChanged',{channels:true});});await page.waitForFunction(()=>document.querySelectorAll('.guide-channel').length===0);
- assert.equal(await page.evaluate(()=>calls.filter(c=>c.action==='playLive').length),0,'Guide updates do not tune or interrupt playback');
+ assert.equal(await page.evaluate(()=>calls.filter(c=>['playLive','sonyNow'].includes(c.action)).length),0,'Reading the guide does not start playback or a channel scan');
  assert.deepEqual(errors,[]);
  console.log('Tuner guide: localized empty/denied states, automatic EPG refresh, stable focus and scoped TV-app action passed.');
  }finally{await browser.close();}

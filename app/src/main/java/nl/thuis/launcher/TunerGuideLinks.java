@@ -46,7 +46,11 @@ final class TunerGuideLinks {
     private static boolean overlaps(JSONObject p, long from, long to) {
         return p.optLong("end") > from && p.optLong("start") < to;
     }
-    private static boolean covers(List<JSONObject> schedule, long from, long to) {
+    static boolean conflicts(List<JSONObject> schedule, long start, long end) {
+        for (JSONObject entry : schedule) if (overlaps(entry,start,end)) return true;
+        return false;
+    }
+    static boolean covers(List<JSONObject> schedule, long from, long to) {
         schedule.sort((a,b) -> Long.compare(a.optLong("start"),b.optLong("start")));
         long cursor = from;
         for (JSONObject p : schedule) {
@@ -86,9 +90,7 @@ final class TunerGuideLinks {
             if (matched==null || end<=start || !overlaps(row,from,to) || row.optString("title").trim().isEmpty()) continue;
             for (LiveTvData.Channel channel : matched) {
                 List<JSONObject> schedule=schedules.get(channel.id);
-                boolean conflict=false;
-                for (JSONObject existing : schedule) if (overlaps(existing,start,end)) { conflict=true; break; }
-                if (conflict) continue;
+                if (conflicts(schedule,start,end)) continue;
                 JSONObject mapped=new JSONObject(row.toString()).put("channel",channel.id)
                     .put("id",LiveTvData.hash(channel.id+":"+start)).put("guideSource",sourceName);
                 broadcast.put(mapped); schedule.add(mapped); added++;

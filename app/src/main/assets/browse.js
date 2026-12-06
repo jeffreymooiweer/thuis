@@ -139,6 +139,8 @@ window.ThuisBrowse={create(ctx){
     for(const [value,label]of [['guide',tr("Tv-gids")],['sports',tr("Sport")]]){const b=button(label,'browse:liveTab',{value});tabs.append(b);}
     const tools=zone('div','live-tools','liveTools');tools.append(button(tr("Zoeken"),'browse:liveFilter'),button(tr("Zenders ▾"),'browse:liveSource'),button(tr("Meer ···"),'browse:liveMoreMenu'));heading.append(tabs,tools);root.append(heading);
     const context=el('div','live-context'),scope=el('span','live-scope');context.dataset.navBand='liveContext';scope.id='liveScope';const reset=button(tr("Wis filters"),'browse:clearLiveFilter');reset.id='liveClearFilters';context.append(scope,reset);
+    const sony=button('Sony · '+tr('TV guide'),'browse:sonyGuide');
+    sony.id='sonyGuide';sony.hidden=true;context.append(sony);
     const time=zone('div','live-time-controls','liveTime');time.append(button(tr("‹ Eerder"),'browse:liveEarlier'),button(tr("Nu"),'browse:liveNow'),button(tr("Later ›"),'browse:liveLater'));context.append(time);root.append(context);
     const copy=el('div','live-copy');copy.id='liveCopy';copy.append(el('h1','',tr("Wat wil je kijken?")),el('p','',tr("Kies een zender of programma in de gids.")));root.append(copy,zone('div','guide-scroll','guideBody'));
   }
@@ -146,6 +148,11 @@ window.ThuisBrowse={create(ctx){
   const clock=new Intl.DateTimeFormat(guideLocale,{hour:'2-digit',minute:'2-digit'}).format;
   const guideDate=new Intl.DateTimeFormat(guideLocale,{weekday:'short',day:'numeric',month:'short'}).format;
   function guideSources(){return liveManager.options().filter(s=>live.provider==='all'||s.id===live.provider);}
+  function sonyGuideSource(){
+    const candidates=guideSources().filter(s=>s.id.startsWith('tuner_')&&(s.hasSystemGuide||live.pages[s.id]?.hasSystemGuide));
+    const visible=new Set(visibleGuide.filter(r=>r.channel).map(r=>r.channel.sourceId));
+    return candidates.find(s=>visible.has(s.id))||candidates.find(s=>live.pages[s.id]?.channels.length)||candidates[0];
+  }
   function scheduleGuide(){clearTimeout(guideTimer);guideTimer=setTimeout(pumpGuide,90);}
   function paintCombined(){live.data=ThuisGuide.select(ThuisGuide.merge(live.pages),liveManager.config(),{query:live.query,group:live.group,favoritesOnly:live.favoritesOnly});const pages=Object.values(live.pages),usablePages=pages.filter(p=>!p.needsPermission&&!p.openSystem);live.data.message=[...new Set((usablePages.length?usablePages:pages).map(p=>p.message||'').filter(Boolean))].join(' ');live.offset=0;preserveFocus(paintLive);}
   function loadCombined(refresh=false){loadLive(refresh);}
@@ -214,6 +221,9 @@ window.ThuisBrowse={create(ctx){
     const label=button(ch.number+'  '+ch.title,'browse:channel',{id:ch.id},'guide-channel');if(ch.logo){const logo=img(ch.logo,'channel-logo');logo.addEventListener('error',()=>logo.remove());label.prepend(logo);}row.append(label);const track=el('div','guide-track');for(const p of programs.filter(p=>p.end>start&&p.start<end)){const a=Math.max(start,p.start),b=Math.min(end,p.end),node=button('','browse:program',{id:p.id,channel:ch.id},'guide-program');node.dataset.start=a;node.dataset.end=b;node.style.left=((a-start)/(end-start)*100)+'%';node.style.width=((b-a)/(end-start)*100)+'%';node.append(el('strong','',p.title),el('small','',clock(p.start)+' – '+clock(p.end)));node.setAttribute('aria-label',tr("{0} tot {1}", ch.title+', '+p.title+', '+clock(p.start), clock(p.end)));node.addEventListener('focus',()=>programPreview(p,ch));track.append(node);}if(!track.children.length)track.append(el('span','guide-missing',tr("Geen programma-informatie")));const now=Date.now();if(now>=start&&now<end){const line=el('i','guide-now');line.style.left=((now-start)/(end-start)*100)+'%';track.append(line);}row.append(track);return row;
   }
   function paintLive(){if(!$('guideBody'))return;const root=$('guideBody');$('liveTabs').querySelectorAll('button').forEach(b=>{const active=b.dataset.value===live.tab;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
+    const sony=sonyGuideSource(),guideButton=$('sonyGuide');
+    guideButton.hidden=live.tab!=='guide'||!sony;
+    if(sony)guideButton.dataset.sourceId=sony.id;
     const time=$('liveTime');time.hidden=live.tab==='sports';time.children[0].disabled=live.hours<=0;time.children[1].classList.toggle('selected',live.hours===0);time.children[2].disabled=live.hours>=48;
     const scopes=guideSources().filter(s=>live.provider!=='all'||!live.pages[s.id]?.needsPermission&&!live.pages[s.id]?.openSystem||live.pages[s.id]?.channels?.length).map(s=>{const page=live.pages[s.id],selection=live.categories[s.id]||page?.categoryId||'';return selection.startsWith('country:')?TV.country(selection.slice(8)):selection==='all'?tr("Alle landen"):page?.categoryName||s.name;});
     const filters=[live.favoritesOnly?tr("★ Favorieten"):'',live.query?'“'+live.query+'”':'',live.group,live.tab==='sports'?Object.entries(sportFilters).filter(([k,v])=>v&&v!=='all').map(([k,v])=>k==='status'?({now:tr("Nu"),soon:tr("Straks"),unknown:tr("Programma onbekend")})[v]:TV.sport(v)).join(' · '):''].filter(Boolean);
@@ -325,6 +335,7 @@ window.ThuisBrowse={create(ctx){
       case'browse:streams':liveManager.streams({id:d.sourceId,channelId:d.id,categoryId:d.categoryId||''},()=>channelOptions(d.channel));break;
       case'browse:favorite':liveManager.setFavorite(live.data?.channels?.find(c=>c.id===d.id)||d.id);program(d.program,d.id);break;
       case'browse:openSystem':request(live.pages[d.sourceId]?.hasSystemGuide?'openSystemGuide':'openSystemTv',{sourceId:d.sourceId||live.provider});break;
+      case'browse:sonyGuide':request('openSystemGuide',{sourceId:d.sourceId});break;
       case'browse:liveEarlier':live.hours=Math.max(0,live.hours-3);loadLive();break;
       case'browse:liveLater':live.hours=Math.min(48,live.hours+3);loadLive();break;
       case'browse:liveNow':live.hours=0;loadLive();break;

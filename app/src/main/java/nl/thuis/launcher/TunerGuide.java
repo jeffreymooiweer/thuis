@@ -20,14 +20,18 @@ final class TunerGuide {
         TvContract.Programs.COLUMN_SHORT_DESCRIPTION,TvContract.Programs.COLUMN_LONG_DESCRIPTION,
         TvContract.Programs.COLUMN_POSTER_ART_URI,TvContract.Programs.COLUMN_CANONICAL_GENRE,
         TvContract.Programs.COLUMN_EPISODE_TITLE,TvContract.Programs.COLUMN_EPISODE_DISPLAY_NUMBER};
-    static final String EMPTY="The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide.";
+    static final String EMPTY="Geen programma-informatie";
     static final String DENIED="The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings.";
     static final String FAILED="The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide.";
     static final String PARTIAL="Some tuner programmes could not be read. The available programme information is shown.";
     static final class Result {
-        final JSONArray programs=new JSONArray();int denied,failed,read,compatible; boolean incomplete; String linkWarning="";
-        String status(){return programs.length()>0?(denied+failed>0||incomplete?"partial":"available"):denied>0?"restricted":failed>0?"error":"empty";}
-        String warning(){if(!linkWarning.isEmpty())return linkWarning;switch(status()){case"restricted":return DENIED;case"error":return FAILED;case"partial":return PARTIAL;case"empty":return EMPTY;default:return "";}}
+        final JSONArray programs=new JSONArray();int denied,failed,read,compatible; boolean incomplete; String linkWarning="",cableWarning="";
+        String status(){
+            if(programs.length()>0)return denied+failed>0||incomplete?"partial":"available";
+            if(denied>0||DENIED.equals(cableWarning))return "restricted";
+            return failed>0||FAILED.equals(cableWarning)?"error":"empty";
+        }
+        String warning(){if(!linkWarning.isEmpty())return linkWarning;switch(status()){case"restricted":return DENIED;case"error":return FAILED;case"partial":return PARTIAL;case"empty":return cableWarning.isEmpty()?EMPTY:cableWarning;default:return "";}}
     }
     TunerGuide(ContentResolver resolver){this((uri,columns)->resolver.query(uri,columns,null,null,null));}
     TunerGuide(Query query){this.query=query;}

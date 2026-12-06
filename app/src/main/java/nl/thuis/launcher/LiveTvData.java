@@ -33,7 +33,7 @@ final class LiveTvData {
     private static int port(URI u){return u.getPort()>=0?u.getPort():"https".equals(u.getScheme())?443:80;}
     static final class Channel {
         final String source,id,title,number,group,tvg,stream,logo,categoryId;final boolean drm;
-        String tunerStationKey=""; boolean uniqueTunerName;
+        String tunerStationKey="", tunerType=""; boolean uniqueTunerName;
         String epgId="",country="",language="",variantId="",lineupId="",lineupNumber="";
         List<Channel> variants=Collections.emptyList();
         Set<String> aliases=new LinkedHashSet<>();
@@ -112,6 +112,6 @@ final class LiveTvData {
         if(system.equals("xmltv_ns")){String[] parts=text.split("\\.",-1);if(parts.length>=2){for(int i=0;i<2;i++){String n=parts[i].trim().split("/",-1)[0].trim();if(n.matches("[0-9]{1,4}"))p.put(i==0?"seasonNumber":"episodeNumber",Integer.parseInt(n)+1);}}}
         else{java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?i)S([0-9]{1,3})\\s*E([0-9]{1,4})").matcher(text);if(m.find())p.put("seasonNumber",Integer.parseInt(m.group(1))).put("episodeNumber",Integer.parseInt(m.group(2)));}return p;
     }
-    static JSONObject program(String channel,String title,String summary,long start,long end) throws Exception {return new JSONObject().put("id",hash(channel+":"+start)).put("channel",channel).put("title",clean(title,200)).put("summary",clean(summary,2000)).put("start",start).put("end",end);}
+    static JSONObject program(String channel,String title,String summary,long start,long end) throws JSONException {return new JSONObject().put("id",hash(channel+":"+start)).put("channel",channel).put("title",clean(title,200)).put("summary",clean(summary,2000)).put("start",start).put("end",end);}
     static JSONArray tvhPrograms(JSONArray raw,List<Channel> channels,long from,long to) throws Exception {Map<String,String> ids=new HashMap<>();for(Channel c:channels)ids.put(c.tvg,c.id);JSONArray out=new JSONArray();if(raw!=null)for(int i=0;i<Math.min(MAX_PROGRAMS,raw.length());i++){JSONObject p=raw.optJSONObject(i);if(p==null)continue;String ch=ids.get(p.optString("channelUuid"));long start=p.optLong("start")*1000,end=p.optLong("stop")*1000;if(ch!=null&&end>from&&start<to&&end>start)out.put(program(ch,p.optString("title"),p.optString("description",p.optString("summary")),start,end).put("subtitle",clean(p.optString("subtitle"),200)).put("episode",clean(p.optString("episodeOnscreen"),80)).put("eventId",p.optLong("eventId")).put("art",safeLogo("",p.optString("image"))));}return out;}
 }

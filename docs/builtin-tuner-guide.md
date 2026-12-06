@@ -4,6 +4,10 @@ Home reads the television's shared `TvContract` channels and programmes for a bu
 
 ## Use it on your TV
 
+In dev46, select your digital cable input in the Thuis guide and open the details of a later programme. **Guide from MediaTek DVB-C** means the Sony tuner supplied that listing directly. Thuis checks while you browse. Device support is being tested. [Direct cable guide in dev46](sony-programme-guide.md#testing-the-direct-cable-guide-in-dev46)
+
+To compare a listing on a compatible BRAVIA, choose **Sony · TV guide**. This opens Sony's full schedule.
+
 1. Open **Live TV settings** and choose your digital input, for example **Digital**. Allow access to the channel list if the TV asks. Open **Programme guide**.
 2. Start with **Digital TV only**. When the input shares titles and times, they appear in the guide automatically. The provider may share only the current and next programmes.
 3. If some times are empty, choose **Additional guide** and select an IPTV account or a playlist with an XMLTV guide that you have connected. An Xtream account can offer its provider's XMLTV feed. The provider must actually serve an accessible XMLTV schedule for the channels you need. A feed with a different station name can be linked under **Match channels**.

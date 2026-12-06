@@ -76,7 +76,7 @@
   "Enter an XMLTV guide address.": "Vul een XMLTV-gidsadres in.",
   "The guide could not be refreshed. Available saved programmes are still shown.": "De gids kon niet worden vernieuwd. Beschikbare opgeslagen programma’s blijven zichtbaar.",
   "The programme guide is unavailable. Check the guide address and source settings.": "De programmagids is niet beschikbaar. Controleer het gidsadres en de broninstellingen.",
-  "The TV has not shared programme information for these channels yet. Open a digital channel in the TV's own app briefly, then return to the guide.": "De tv deelt nog geen programma-informatie voor deze zenders. Open kort een digitale zender in de eigen tv-app en ga daarna terug naar de gids.",
+  "Geen programma-informatie": "Geen programma-informatie",
   "The TV allows channel playback but restricts access to its programme guide. Open the TV's own guide to check the broadcast listings.": "Je kunt deze zenders bekijken, maar de tv blokkeert toegang tot de programma-informatie. Bekijk de uitzendingen in de eigen tv-gids.",
   "The TV's programme guide could not be read. Try refreshing the guide or open the TV's own guide.": "De programma-informatie van de tv kon niet worden gelezen. Vernieuw de gids of open de eigen tv-gids.",
   "Some tuner programmes could not be read. The available programme information is shown.": "Een deel van de tunerprogramma's kon niet worden gelezen. De beschikbare programma-informatie wordt wel getoond.",
