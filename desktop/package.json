@@ -1,6 +1,6 @@
 {
   "name": "thuis-desktop",
-  "version": "0.7.0-dev46",
+  "version": "0.7.0-dev47",
   "private": true,
   "description": "Install and manage Thuis on Android TV over ADB",
   "main": "src/main.cjs",

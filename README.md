@@ -23,9 +23,9 @@ The full file names start with **Thuis-Installer** and include the version. If y
 
 ## Update the TV app
 
-Thuis checks GitHub when you use the launcher, including published development previews. When a newer version is ready, a small message appears at the bottom of the screen. Select **View update**, then **Install update**. Android asks you to confirm. Your apps, settings and connected services stay in place.
+Thuis checks GitHub for new releases, including development previews. A reminder appears in the upper-right corner of the home screen. Choose **View update** to see the available version in Settings. Choose **Install update** when you are ready and confirm the installation in Android.
 
-You can also open **Settings → Help and guidance → Launcher updates → Check now**. If Android asks for permission, allow this app to install updates and return to Thuis. Choosing **Later** hides the reminder for that version. You can still install it from Settings.
+You can also open **Settings → Help and guidance** and expand **Launcher updates**. The versions, check result and installation button appear in that menu. Choose **Check now** to check again. If Android asks for permission, allow Thuis to install updates and return to the launcher. Choosing **Later** on the reminder hides it for that version.
 
 If you have dev39 or earlier, use **Update** in the desktop installer once. If dev40 shows an update but cannot install it on your TV, use the same desktop option to install dev41. After that, you can update from the TV.
 

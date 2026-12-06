@@ -250,6 +250,12 @@
 /* Task-oriented settings and first-use guidance. */
 .settings-sheet .sheet-back{display:block;color:#aeb5c0;font-size:.95vw;margin:0 0 1.4vw;padding:.2vw 0;max-width:100%;white-space:normal;text-align:left}
 .settings-sheet .sheet-back:focus{color:#fff}
+.launcher-update-details{padding:.35vw 1.15vw 1vw;border-inline-start:2px solid #494b50}
+.launcher-update-details p{margin:.4vw 0 .65vw;font-size:1.04vw;line-height:1.4;white-space:pre-line}
+.launcher-update-actions{display:flex;flex-wrap:wrap;margin-top:.7vw}
+.launcher-update-actions .pill{min-height:2.7vw;padding:.45vw 1vw;margin-inline-end:.65vw}
+.launcher-update-actions [aria-disabled=true]{opacity:.55}
+.launcher-update-details[hidden],.launcher-update-actions [hidden]{display:none}
 .settings-section{color:#a6aebb;font-size:.82vw;font-weight:500;letter-spacing:.045em;margin:1.2vw .7vw .35vw}
 .settings-sheet .welcome-copy{font-size:1.35vw;line-height:1.65;color:#e0e3e8}
 .help-tips{margin:1vw 0}

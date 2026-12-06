@@ -81,7 +81,10 @@ public final class MainActivity extends Activity {
             }
         },saved);
         root.addView(nativeHome,new FrameLayout.LayoutParams(-1,-1));
-        try {updates = new LauncherUpdates(this, root, getPackageManager().getPackageInfo(getPackageName(), 0).versionName);} catch (PackageManager.NameNotFoundException e) {throw new IllegalStateException(e); }
+        try {
+            updates = new LauncherUpdates(this, root, getPackageManager().getPackageInfo(getPackageName(), 0).versionName,
+                    this::openUpdateSettings, state -> webEvent("launcherUpdateState",state));
+        } catch (PackageManager.NameNotFoundException e) {throw new IllegalStateException(e);}
         heroPreview=new HeroPreview(this,root,p->{String provider=p.optString("provider");if(provider.equals("plex"))return plex.preview(p.optString("id"),p.optString("itemId"),p.optString("kind"));MediaClient client=mediaClients.get(provider);return client==null?null:client.preview(p.optString("id"),p.optString("itemId"),p.optString("kind"));},this::emit);
         livePreview=new LiveHeroPreview(this,root,this::emit,homeTv);
         thumbnailLoader=new LiveThumbnailLoader(this,root,homeTv,this::emit);
@@ -104,8 +107,13 @@ public final class MainActivity extends Activity {
         io.execute(()->{enumerateApps();plex.restore();for(MediaClient client:mediaClients.values())if(!destroyed)io.execute(client::restore);});
         commands.request("liveTv",HomeContent.data("op","list","requestId","native_sources").toString());
     }
+    private void openUpdateSettings(){
+        openSettings("helpSettings");
+        openWeb("helpSettings",HomeContent.data("settingsParent",settings!=null,"updatesExpanded",true));
+    }
     private void openSettings(String focus){
         if(settings!=null || destroyed)return;
+        if(updates!=null)updates.homeVisible(false);
         long start=android.os.SystemClock.uptimeMillis();
         try {
             if(settingsMenu==null)try(InputStream in=getAssets().open("settings-menu.json")){
@@ -137,7 +145,10 @@ public final class MainActivity extends Activity {
         root.removeView(settings);
         settings=null;
         nativeHome.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        if(pendingPage.isEmpty())nativeHome.active(true);
+        if(pendingPage.isEmpty()){
+            nativeHome.active(true);
+            if(updates!=null)updates.homeVisible(true);
+        }
     }
     private void createWeb(){
         android.content.pm.PackageInfo engine=WebView.getCurrentWebViewPackage();
@@ -168,6 +179,7 @@ public final class MainActivity extends Activity {
     private void openWeb(String name,JSONObject data){
         if(destroyed)return;
         if(!pendingPage.isEmpty())returnNative(false);
+        if(updates!=null)updates.homeVisible(false);
         root.removeCallbacks(releaseIdleMenu);
         navigationId++;
         menuOpenedAt=android.os.SystemClock.uptimeMillis();
@@ -222,6 +234,7 @@ public final class MainActivity extends Activity {
     }
     private void returnNative(boolean keepMenu){
         if(pendingPage.isEmpty())return;
+        if(updates!=null)updates.closeMenu();
         navigationId++;
         pendingPage="";pageData=new JSONObject();firstWebStartup=false;
         hideMenuProgress();
@@ -233,6 +246,7 @@ public final class MainActivity extends Activity {
         }else closeWeb();
         if(settings==null)nativeHome.active(true);
         else {nativeHome.setVisibility(View.VISIBLE);settings.show(false);}
+        if(updates!=null)updates.homeVisible(settings==null);
     }
     private void closeWeb(){
         if(root!=null){root.removeCallbacks(releaseIdleMenu);root.removeCallbacks(showMenuProgress);}
@@ -368,7 +382,9 @@ public final class MainActivity extends Activity {
             if(action.equals("nativeBackdrop")){runOnUiThread(()->{if(current()&&web!=null&&!pendingPage.isEmpty())setNativeBackdrop(p.optBoolean("show"));});return;}
             if(action.equals("menuLoadFailed")){runOnUiThread(()->{if(current()&&!pendingPage.isEmpty())menuFailed();});return;}
             if(!ready)return;
-            if(action.equals("launcherUpdates")){runOnUiThread(()->{if(!destroyed && updates!=null)updates.open();});return;}
+            if(action.equals("launcherUpdates")){runOnUiThread(()->{
+                if(!destroyed && owner!=null && current() && updates!=null)updates.menuAction(p.optString("op"));
+            });return;}
             if(action.equals("store")){appStore.request(p);return;}
             if(action.equals("backgroundThumbnail")){runOnUiThread(()->{if(!previewRequested)thumbnailLoader.start(p);});return;}
             if(action.equals("stopBackgroundThumbnail")){runOnUiThread(()->thumbnailLoader.stop());return;}
@@ -460,6 +476,7 @@ public final class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
     @Override public void onBackPressed(){
+        if(updates!=null && updates.dismissFocusedBanner())return;
         if(pendingPage.isEmpty()){if(settings!=null)dismissSettings();else if(nativeHome==null||!nativeHome.back())super.onBackPressed();return;}
         if(web==null||web.getVisibility()!=View.VISIBLE){returnNative(false);return;}
         long id=navigationId;

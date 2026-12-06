@@ -147,10 +147,57 @@ root.ThuisSetup={create(ctx){
   function settings(){const m=page('settings',tr("Instellingen"),tr("Maak Thuis passend voor jou."));m.classList.add('settings-root');const list=listFor(m);for(const [action,title,description] of M.settingsMenu){const value=action==='languageSettings'?ThuisI18n.metadata().name:'›';list.append(setting(tr(title),tr(description),value,action));}actions(m,[modalButton(tr("Sluiten"),'close',true)]);focusModal();}
   function advanced(){const m=page('advancedSettings',tr("Geavanceerd"),tr("Extra mogelijkheden. Voor dagelijks gebruik hoef je hier niets aan te passen."));const list=listFor(m);
     for(const row of [[tr("Home-knop"),tr("Laat de Home-knop Thuis openen"),'›','homeBridge'],[tr("Opruimen via de computer"),tr("Voorkeuren voor de desktopapp"),'›','debloatPreferences'],[tr("Privacyfilter"),tr("Optioneel filter voor reclamedomeinen"),'›','privacyFilter'],[tr("Oorspronkelijk startscherm"),tr("Terugschakelen naar het startscherm van de tv"),'›','stockHome']])list.append(setting(...row));actions(m,[modalButton(tr("Terug"),'close')]);focusModal();}
-  function help(){const m=page('helpSettings',tr("Hulp en uitleg"),tr("De belangrijkste bediening op een rij."));const list=listFor(m);
+  function help(expandUpdates=false){const m=page('helpSettings',tr("Hulp en uitleg"),tr("De belangrijkste bediening op een rij."));const list=listFor(m);
     const tips=el('div','help-tips');for(const [key,copy]of [['←',tr("Open het menu vanaf de linkerkant van een rij.")],['OK',tr("Open een app of bekijk een titel.")],[tr("Terug"),tr("Ga één stap terug, met behoud van je selectie.")],[tr("OK vasthouden"),tr("Verplaats een app met links en rechts. Druk OK om te bewaren.")]]){const row=el('p');row.append(el('strong','',key),el('span','',copy));tips.append(row);}m.append(tips);
-    if(native)list.append(setting(tr("Launcher updates"),tr("Check for a newer version on GitHub."),'›','launcherUpdates'));
+    if(native){
+      const toggle=setting(tr("Launcher updates"),tr("Check for a newer version on GitHub."),'+','launcherUpdates');
+      toggle.id='launcherUpdateToggle';
+      toggle.setAttribute('aria-controls','launcherUpdateDetails');
+      toggle.setAttribute('aria-expanded','false');
+      const details=el('div','launcher-update-details');
+      details.id='launcherUpdateDetails';details.hidden=true;
+      const versions=el('p'),status=el('p'),buttons=el('div','launcher-update-actions');
+      versions.id='launcherUpdateVersions';status.id='launcherUpdateStatus';status.setAttribute('role','status');
+      const check=modalButton(tr("Check now"),'checkLauncherUpdate'),install=modalButton(tr("Install update"),'installLauncherUpdate',true);
+      check.id='launcherUpdateCheck';install.id='launcherUpdateInstall';install.hidden=true;
+      buttons.append(install,check);details.append(versions,status,buttons);list.append(toggle,details);
+      if(expandUpdates)toggleUpdates(true);
+    }
     list.append(setting(tr("Installatiewizard"),tr('Connect services and personalise your home screen step by step'),'›','wizard'),setting(tr("Over Thuis"),tr("Versie, privacy en bronvermelding"),'›','about'));actions(m,[modalButton(tr("Terug"),'close')]);focusModal();}
+  function toggleUpdates(open){
+    const details=document.getElementById('launcherUpdateDetails'),toggle=document.getElementById('launcherUpdateToggle');
+    if(!details||!toggle)return;
+    if(open===undefined)open=details.hidden;
+    if(open!==details.hidden)return;
+    if(!open&&details.contains(document.activeElement))toggle.focus();
+    details.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+    toggle.querySelector('.setting-value').textContent=open?'−':'+';
+    if(open){
+      document.getElementById('launcherUpdateStatus').textContent=tr("Checking GitHub for updates…");
+      document.getElementById('launcherUpdateInstall').hidden=true;
+      document.getElementById('launcherUpdateCheck').setAttribute('aria-disabled','true');
+    }
+    request('launcherUpdates',{op:open?'open':'close'});
+  }
+  function collapseUpdates(){
+    const details=document.getElementById('launcherUpdateDetails');
+    if(!details||details.hidden)return false;
+    toggleUpdates(false);
+    document.getElementById('launcherUpdateToggle').focus();
+    return true;
+  }
+  function updateState(data){
+    const details=document.getElementById('launcherUpdateDetails');
+    if(!details||details.hidden)return;
+    const versions=[tr("Installed version: {0}",data.installed)];
+    if(data.available)versions.push(tr("Available version: {0}",data.available));
+    document.getElementById('launcherUpdateVersions').textContent=versions.join('\n');
+    document.getElementById('launcherUpdateStatus').textContent=data.message;
+    const install=document.getElementById('launcherUpdateInstall'),check=document.getElementById('launcherUpdateCheck');
+    if(!data.available&&document.activeElement===install)check.focus();
+    install.hidden=!data.available;
+    for(const action of [install,check])action.setAttribute('aria-disabled',String(data.busy));
+  }
   function appOptions(){const m=page('appOptions',tr("Apps aanpassen"),tr("Alle geïnstalleerde tv-apps blijven in het appoverzicht beschikbaar."));listFor(m).append(setting(tr("Apps op Start"),tr("Kies welke apps in de rij op Start staan"),'›','visibleApps'),setting(tr("Apps verplaatsen"),tr("Zet je favoriete apps vooraan"),'›','arrange'));actions(m,[modalButton(tr("Gereed"),'close')]);focusModal();}
   function preserveSettings(){const m=page('preserveSettings',tr("Functies behouden"),tr("Deze keuzes beschermen functies wanneer je de tv opruimt via de desktopapp."));const list=listFor(m);for(const [id,name,copy]of [['cast',tr("Casten"),tr("Video en muziek vanaf je telefoon")],['google',tr("Google-diensten"),tr("Play Store en Google-functies")],['voice',tr("Spraakbediening"),tr("De microfoonknop op je afstandsbediening")],['liveTV',tr("Tv-zenders"),tr("Tv-ontvanger, gids en ingangen")]])list.append(toggle(name,copy,config.preserve.includes(id),'preserve',{id}));list.append(setting(tr("Apps behouden"),tr("Apps die beschermd blijven bij het opruimen"),'›','protectedApps'));actions(m,[modalButton(tr("Terug"),'close')]);focusModal();}
   function appsList(protect){const m=page(protect?"protectedApps":"visibleApps",protect?tr("Apps behouden"):tr("Apps op Start"),protect?tr("Deze apps blijven beschermd bij het opruimen."):tr("Uitgeschakelde apps blijven bereikbaar via Apps in het menu."));const list=listFor(m);for(const app of root.ThuisCore.orderApps(state.apps,layout().apps)){const selected=protect?config.protectedApps.includes(app.package):!layout().hiddenApps.includes(app.package);list.append(toggle(app.name,'',selected,protect?'protectApp':'visibleApp',{package:app.package}));}actions(m,[modalButton(tr("Gereed"),'close',true)]);focusModal();}
@@ -166,9 +213,13 @@ root.ThuisSetup={create(ctx){
   function handle(name,node){
     const p=layout(),id=node?.dataset.id,provider=node?.dataset.provider;
     switch(name){
+      case 'launcherUpdates':toggleUpdates();return true;
+      case 'checkLauncherUpdate':case 'installLauncherUpdate':
+        if(node.getAttribute('aria-disabled')!=='true')request('launcherUpdates',{op:name==='checkLauncherUpdate'?'check':'install'});
+        return true;
       case 'languageSettings':languageSettings();return true;
       case 'selectLanguage':{ThuisI18n.select(node.dataset.locale).then(ok=>{if(!ok)toast(tr('De taal kon niet worden opgeslagen. Probeer het opnieuw.'));});return true;}
-      case 'settings':settings();return true;case 'wizard':startWizard();return true;case 'wizardResume':wizard();return true;case 'wizardIptv':wizardIptv();return true;case 'wizardTuner':wizardTuner();return true;case 'wizardNetwork':wizardNetwork();return true;case 'wizardDesktop':wizardDesktop();return true;case 'wizardStore':ctx.openStore();return true;case 'wizardExtras':wizardExtras();return true;case 'advancedSettings':advanced();return true;case 'helpSettings':help();return true;case 'appOptions':appOptions();return true;case 'preserveSettings':preserveSettings();return true;case 'heroSettings':heroSettings();return true;case 'dreamOptions':dreamOptions();return true;
+      case 'settings':settings();return true;case 'wizard':startWizard();return true;case 'wizardResume':wizard();return true;case 'wizardIptv':wizardIptv();return true;case 'wizardTuner':wizardTuner();return true;case 'wizardNetwork':wizardNetwork();return true;case 'wizardDesktop':wizardDesktop();return true;case 'wizardStore':ctx.openStore();return true;case 'wizardExtras':wizardExtras();return true;case 'advancedSettings':advanced();return true;case 'helpSettings':help(node?.dataset.updatesExpanded==='true');return true;case 'appOptions':appOptions();return true;case 'preserveSettings':preserveSettings();return true;case 'heroSettings':heroSettings();return true;case 'dreamOptions':dreamOptions();return true;
       case 'wizardPrev':config.wizard.step=wizardSteps[Math.max(0,wizardSteps.indexOf(config.wizard.step)-1)];save();wizard();return true;
       case 'wizardNext':if(config.wizard.step===6){config.wizard.status='done';wizardActive=false;save();ctx.closeModal(true);}else{config.wizard.step=wizardSteps[wizardSteps.indexOf(config.wizard.step)+1];save();wizard();}return true;
       case 'wizardLater':config.wizard.status='later';wizardActive=false;save();ctx.closeModal(true);return true;
@@ -209,6 +260,6 @@ root.ThuisSetup={create(ctx){
   }
   function back(){if(!wizardActive)return false;if(state.modal===tr("Plex koppelen"))request('cancelPin');if(wizardVisible()){if(config.wizard.step){config.wizard.step=wizardSteps[Math.max(0,wizardSteps.indexOf(config.wizard.step)-1)];save();wizard();}else{wizardActive=false;config.wizard.status='later';save();ctx.closeModal();}return true;}wizard();return true;}
   if(!native){let saved;try{saved=JSON.parse(localStorage.getItem('thuis-config-v2')||localStorage.getItem('thuis-config-v1')||'null');}catch(e){}const fresh=new URLSearchParams(location.search).has('setup')||new URLSearchParams(location.search).has('empty');config=saved?M.normalize(saved):M.migrate({order:state.order,mode:state.mode,rotate:state.rotate},!fresh);if(saved)storePreviewConfig();}
-  return {load,save,layout,source,aggregate,handle,back,refreshWizard,returnFromStore,returnFromLive,filterUpdate,dreamUpdate,displayUpdate,recommendationsUpdate,persistLayout,settings,get config(){return config;},get loaded(){return loaded;},get wizardActive(){return wizardActive;},get wizardStepVisible(){return wizardActive&&wizardVisible();},get sources(){return sources;}};
+  return {load,save,layout,source,aggregate,handle,back,toggleUpdates,collapseUpdates,updateState,refreshWizard,returnFromStore,returnFromLive,filterUpdate,dreamUpdate,displayUpdate,recommendationsUpdate,persistLayout,settings,get config(){return config;},get loaded(){return loaded;},get wizardActive(){return wizardActive;},get wizardStepVisible(){return wizardActive&&wizardVisible();},get sources(){return sources;}};
 }};
 })(window);

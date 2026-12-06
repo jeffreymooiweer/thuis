@@ -4,7 +4,11 @@ import static org.junit.Assert.*;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.pm.Signature;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -87,32 +91,56 @@ public class LauncherUpdatesTest {
         SharedPreferences saved = activity.getSharedPreferences("launcher-updates", 0);
         saved.edit().putString("version", "0.7.0-dev41").putString("sha", HASH).putInt("bytes", 3)
             .putLong("next", System.currentTimeMillis() + LauncherUpdates.INTERVAL).commit();
-        LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev40");
+        int[] opens = {0};
+        LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev40", () -> opens[0]++, s -> {});
         try {
             updates.resume();
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
             LinearLayout banner = (LinearLayout)root.getChildAt(1);
             assertNotNull(banner);
             assertTrue(((TextView)banner.getChildAt(0)).getText().toString().contains("0.7.0-dev41"));
+            int width = 1280, height = 720;
+            root.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+            root.layout(0,0,width,height);
+            FrameLayout.LayoutParams placement = (FrameLayout.LayoutParams)banner.getLayoutParams();
+            assertEquals(Gravity.TOP | Gravity.RIGHT, placement.gravity);
+            assertEquals(placement.topMargin,banner.getTop());
+            assertEquals(width-placement.rightMargin,banner.getRight());
+            assertTrue(banner.getWidth() > 0 && banner.getWidth() < width/2);
+            assertTrue(banner.getHeight() > 0 && banner.getHeight() < height/3);
+            assertEquals(255,Color.alpha(((GradientDrawable)banner.getBackground()).getColor().getDefaultColor()));
             assertSame(tile, root.findFocus());
-            assertTrue(banner.getChildAt(1).isFocusable());
-            assertTrue(banner.getChildAt(2).performClick());
+            LinearLayout actions = (LinearLayout)banner.getChildAt(1);
+            assertTrue(actions.getChildAt(0).isFocusable());
+            assertTrue(actions.getChildAt(1).requestFocus());
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(18));
+            assertEquals(2, root.getChildCount());
+            assertTrue(actions.getChildAt(1).performClick());
             assertEquals(1, root.getChildCount());
+            assertSame(tile,root.findFocus());
             updates.close();
 
-            updates = new LauncherUpdates(activity, root, "0.7.0-dev40");
+            updates = new LauncherUpdates(activity, root, "0.7.0-dev40", () -> opens[0]++, s -> {});
             updates.resume();
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
             assertEquals(1, root.getChildCount());
             updates.close();
 
             saved.edit().putString("version", "0.7.0-dev42").commit();
-            updates = new LauncherUpdates(activity, root, "0.7.0-dev40");
+            updates = new LauncherUpdates(activity, root, "0.7.0-dev40", () -> opens[0]++, s -> {});
+            updates.homeVisible(false);
             updates.resume();
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+            assertEquals(1, root.getChildCount());
+            updates.homeVisible(true);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertEquals(2, root.getChildCount());
-            assertTrue(((TextView)((LinearLayout)root.getChildAt(1)).getChildAt(0))
-                .getText().toString().contains("0.7.0-dev42"));
+            banner = (LinearLayout)root.getChildAt(1);
+            assertTrue(((TextView)banner.getChildAt(0)).getText().toString().contains("0.7.0-dev42"));
+            ((LinearLayout)banner.getChildAt(1)).getChildAt(0).performClick();
+            assertEquals(1, opens[0]);
+            assertEquals(1, root.getChildCount());
         } finally {
             updates.close();
             screen.pause().stop().destroy();
