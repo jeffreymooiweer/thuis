@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Kohdetta {0} ei voi muuttaa: {1}",
   "Kept for: {0}": "Säilytetään toimintoa varten: {0}",
   "Check for updates automatically": "Tarkista päivitykset automaattisesti",
-  "Every 6 hours while the launcher is open.": "Kuuden tunnin välein, kun aloitusnäyttö on auki.",
+  "Every hour while the launcher is open.": "Tunnin välein, kun aloitusnäyttö on auki.",
   "Experimental updates": "Kokeelliset päivitykset",
   "Choose development or stable releases.": "Käytössä saat kehitysversioita, muuten vakaita versioita."
 }

@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "{0} ஐ மாற்ற முடியாது: {1}",
   "Kept for: {0}": "இதற்காக வைத்திருக்கப்படுகிறது: {0}",
   "Check for updates automatically": "புதுப்பிப்புகளைத் தானாகச் சரிபார்க்கவும்",
-  "Every 6 hours while the launcher is open.": "முகப்புத் திரை திறந்திருக்கும்போது 6 மணிநேரத்திற்கு ஒருமுறை.",
+  "Every hour while the launcher is open.": "முகப்புத் திரை திறந்திருக்கும்போது ஒரு மணிநேரத்திற்கு ஒருமுறை.",
   "Experimental updates": "சோதனைப் புதுப்பிப்புகள்",
   "Choose development or stable releases.": "உருவாக்கப் பதிப்புகளுக்கு இயக்கவும் அல்லது நிலையான பதிப்புகளுக்கு அணைக்கவும்."
 }

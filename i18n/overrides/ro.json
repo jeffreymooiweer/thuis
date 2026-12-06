@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Nu se poate modifica {0}: {1}",
   "Kept for: {0}": "Păstrat pentru: {0}",
   "Check for updates automatically": "Caută automat actualizări",
-  "Every 6 hours while the launcher is open.": "La fiecare 6 ore, cât timp ecranul de pornire este deschis.",
+  "Every hour while the launcher is open.": "În fiecare oră, cât timp ecranul de pornire este deschis.",
   "Experimental updates": "Actualizări experimentale",
   "Choose development or stable releases.": "Activează pentru versiuni de dezvoltare sau dezactivează pentru versiuni stabile."
 }

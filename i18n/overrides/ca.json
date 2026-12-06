@@ -58,7 +58,7 @@
   "Kept for: {0}": "Es conserva per a: {0}",
   "{0} enabled packages": "{0} paquets activats",
   "Check for updates automatically": "Cerca actualitzacions automàticament",
-  "Every 6 hours while the launcher is open.": "Cada 6 hores mentre la pantalla d’inici està oberta.",
+  "Every hour while the launcher is open.": "Cada hora mentre la pantalla d’inici està oberta.",
   "Experimental updates": "Actualitzacions experimentals",
   "Choose development or stable releases.": "Activeu per rebre versions de desenvolupament o desactiveu per rebre versions estables."
 }

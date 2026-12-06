@@ -58,7 +58,7 @@
   "Kept for: {0}": "נשמר עבור: {0}",
   "{0} enabled packages": "{0} חבילות מופעלות",
   "Check for updates automatically": "בדיקה אוטומטית של עדכונים",
-  "Every 6 hours while the launcher is open.": "כל 6 שעות כשמסך הבית פתוח.",
+  "Every hour while the launcher is open.": "כל שעה כשמסך הבית פתוח.",
   "Experimental updates": "עדכונים ניסיוניים",
   "Choose development or stable releases.": "הפעילו לקבלת גרסאות פיתוח או כבו לקבלת גרסאות יציבות."
 }

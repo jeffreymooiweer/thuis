@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Kan ikke endre {0}: {1}",
   "Kept for: {0}": "Beholdes for: {0}",
   "Check for updates automatically": "Se etter oppdateringer automatisk",
-  "Every 6 hours while the launcher is open.": "Hver sjette time mens startskjermen er åpen.",
+  "Every hour while the launcher is open.": "Hver time mens startskjermen er åpen.",
   "Experimental updates": "Eksperimentelle oppdateringer",
   "Choose development or stable releases.": "På for utviklingsversjoner, av for stabile versjoner."
 }

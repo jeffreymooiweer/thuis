@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Rakendust {0} ei saa muuta: {1}",
   "Kept for: {0}": "Säilitatud funktsiooni jaoks: {0}",
   "Check for updates automatically": "Kontrolli värskendusi automaatselt",
-  "Every 6 hours while the launcher is open.": "Iga 6 tunni järel, kui avakuva on avatud.",
+  "Every hour while the launcher is open.": "Iga tunni järel, kui avakuva on avatud.",
   "Experimental updates": "Eksperimentaalsed värskendused",
   "Choose development or stable releases.": "Lülitage sisse arendusversioonide ja välja stabiilsete versioonide saamiseks."
 }

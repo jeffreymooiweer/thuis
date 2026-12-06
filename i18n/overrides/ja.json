@@ -65,7 +65,7 @@
   "Cannot change {0}: {1}": "{0} を変更できません: {1}",
   "Kept for: {0}": "保持する機能: {0}",
   "Check for updates automatically": "アップデートを自動で確認",
-  "Every 6 hours while the launcher is open.": "ホーム画面を開いている間は6時間ごとに確認します。",
+  "Every hour while the launcher is open.": "ホーム画面を開いている間は1時間ごとに確認します。",
   "Experimental updates": "試験版アップデート",
   "Choose development or stable releases.": "オンで開発版、オフで安定版を受け取ります。"
 }

@@ -96,14 +96,14 @@ public class LauncherUpdatesTest {
         activity.setContentView(root);
         SharedPreferences prefs = activity.getSharedPreferences("launcher-updates", 0);
         prefs.edit().putString("offerBranch", "dev").putString("version", "0.7.0-dev49").putString("sha", HASH).putInt("bytes", 3)
-                .putLong("next", System.currentTimeMillis() + LauncherUpdates.INTERVAL).commit();
+                .putLong("lastCheckAt", System.currentTimeMillis()).commit();
         List<JSONObject> states = new ArrayList<>();
         AtomicInteger requests = new AtomicInteger();
         UpdateFeed.Source feed = (installed, experimental) -> {
             requests.incrementAndGet();
             return new UpdateFeed.Release("0.7.0-dev49", HASH, 3);
         };
-        LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev48", () -> {}, states::add, feed);
+        LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev48", () -> {}, states::add, feed, System::currentTimeMillis);
         try {
             updates.resume();
             updates.menuAction(HomeContent.data("op", "open"));
@@ -119,8 +119,8 @@ public class LauncherUpdatesTest {
             updates.close();
 
             states.clear();
-            prefs.edit().putLong("next", 0L).commit();
-            updates = new LauncherUpdates(activity, root, "0.7.0-dev48", () -> {}, states::add, feed);
+            prefs.edit().remove("lastCheckAt").commit();
+            updates = new LauncherUpdates(activity, root, "0.7.0-dev48", () -> {}, states::add, feed, System::currentTimeMillis);
             updates.resume();
             updates.homeVisible(true);
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofHours(7));
@@ -136,16 +136,74 @@ public class LauncherUpdatesTest {
             assertEquals(2, requests.get());
             assertFalse(states.get(states.size()-1).getBoolean("automaticChecks"));
             assertEquals("0.7.0-dev49", states.get(states.size()-1).getString("available"));
-            long next = prefs.getLong("next", 0);
-            assertEquals(LauncherUpdates.INTERVAL, next-System.currentTimeMillis(), 1000);
+            assertTrue(prefs.getLong("lastCheckAt", 0) > 0);
+            assertFalse(prefs.getBoolean("lastCheckFailed", true));
 
-            prefs.edit().putLong("next", 0L).commit();
+            prefs.edit().remove("lastCheckAt").commit();
             updates.menuAction(HomeContent.data("op", "setAutomatic", "enabled", true));
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
             awaitCheck(states);
             assertTrue(states.get(states.size()-1).getBoolean("automaticChecks"));
             assertEquals(3, requests.get());
         } finally {
+            updates.close();
+            screen.pause().stop().destroy();
+        }
+    }
+
+    @Test @LooperMode(LooperMode.Mode.PAUSED)
+    public void elapsedTimeAcrossShortVisitsCountsTowardTheHourlyCheck() throws Exception {
+        ActivityController<Activity> screen = Robolectric.buildActivity(Activity.class).setup();
+        Activity activity = screen.get();
+        SharedPreferences prefs = activity.getSharedPreferences("launcher-updates", 0);
+        // dev48 stored its next deadline, including after a failed check, without the check time.
+        prefs.edit().putString("offerBranch", "dev")
+                .putLong("next", System.currentTimeMillis() + Duration.ofHours(5).toMillis()).commit();
+        CountDownLatch first = new CountDownLatch(1), finishFirst = new CountDownLatch(1), overdue = new CountDownLatch(1);
+        AtomicInteger requests = new AtomicInteger();
+        List<JSONObject> states = new ArrayList<>();
+        long wallTimeAtBoot = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime();
+        LauncherUpdates updates = new LauncherUpdates(activity, new FrameLayout(activity), "0.7.1-dev49",
+                () -> {}, states::add, (installed, experimental) -> {
+                    if (requests.incrementAndGet() == 1) {
+                        first.countDown();
+                        assertTrue(finishFirst.await(3, TimeUnit.SECONDS));
+                    }
+                    else overdue.countDown();
+                    return null;
+                }, () -> wallTimeAtBoot + android.os.SystemClock.elapsedRealtime());
+        org.robolectric.shadows.ShadowLooper main = Shadows.shadowOf(Looper.getMainLooper());
+        try {
+            updates.resume();
+            main.idleFor(Duration.ofSeconds(4));
+            assertTrue(first.await(3, TimeUnit.SECONDS));
+            // Opening during the in-flight check observes it without starting another.
+            updates.menuAction(HomeContent.data("op", "open"));
+            finishFirst.countDown();
+            awaitCheck(states);
+            assertFalse(prefs.contains("next"));
+            assertEquals(1, requests.get());
+            updates.closeMenu();
+            assertTrue(prefs.getLong("lastCheckAt", 0) > 0);
+            updates.pause();
+            main.idleFor(Duration.ofMinutes(40));
+            updates.resume();
+            main.idleFor(Duration.ofSeconds(4));
+            main.idleFor(Duration.ofMinutes(2));
+            assertEquals(1, requests.get());
+            updates.pause();
+            main.idleFor(Duration.ofMinutes(17));
+            updates.resume();
+            main.idleFor(Duration.ofSeconds(4));
+            assertEquals(1, requests.get());
+            updates.pause();
+            main.idleFor(Duration.ofMinutes(1));
+            updates.resume();
+            main.idleFor(Duration.ofSeconds(4));
+            assertTrue("Should check on return after one hour", overdue.await(3, TimeUnit.SECONDS));
+            assertEquals(2, requests.get());
+        } finally {
+            finishFirst.countDown();
             updates.close();
             screen.pause().stop().destroy();
         }
@@ -165,7 +223,7 @@ public class LauncherUpdatesTest {
             if (experimental) finishDev.await(4,TimeUnit.SECONDS);
             return new UpdateFeed.Release(experimental?"0.7.1-dev49":"0.7.1",HASH,3);
         };
-        LauncherUpdates updates = new LauncherUpdates(activity,root,"0.7.0",()->{},states::add,feed);
+        LauncherUpdates updates = new LauncherUpdates(activity,root,"0.7.0",()->{},states::add,feed,System::currentTimeMillis);
         try {
             updates.menuAction(HomeContent.data("op","open"));
             assertTrue(states.get(0).getBoolean("experimentalUpdates"));
@@ -179,7 +237,7 @@ public class LauncherUpdatesTest {
             updates.menuAction(HomeContent.data("op","setAutomatic","enabled",false));
             updates.close();
             states.clear();
-            updates = new LauncherUpdates(activity,root,"0.7.0",()->{},states::add,feed);
+            updates = new LauncherUpdates(activity,root,"0.7.0",()->{},states::add,feed,System::currentTimeMillis);
             updates.menuAction(HomeContent.data("op","open"));
             assertFalse(states.get(0).getBoolean("experimentalUpdates"));
             assertEquals("0.7.1",states.get(0).getString("available"));
@@ -241,7 +299,7 @@ public class LauncherUpdatesTest {
         assertSame(tile, root.findFocus());
         SharedPreferences saved = activity.getSharedPreferences("launcher-updates", 0);
         saved.edit().putString("offerBranch", "dev").putString("version", "0.7.0-dev41").putString("sha", HASH).putInt("bytes", 3)
-            .putLong("next", System.currentTimeMillis() + LauncherUpdates.INTERVAL).commit();
+            .putLong("lastCheckAt", System.currentTimeMillis()).commit();
         int[] opens = {0};
         LauncherUpdates updates = new LauncherUpdates(activity, root, "0.7.0-dev40", () -> opens[0]++, s -> {});
         try {

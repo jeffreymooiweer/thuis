@@ -58,7 +58,7 @@
   "Cannot change {0}: {1}": "Haiwezekani kubadilisha {0}: {1}",
   "Kept for: {0}": "Imehifadhiwa kwa: {0}",
   "Check for updates automatically": "Angalia masasisho kiotomatiki",
-  "Every 6 hours while the launcher is open.": "Kila baada ya saa 6 wakati skrini ya mwanzo imefunguliwa.",
+  "Every hour while the launcher is open.": "Kila saa wakati skrini ya mwanzo imefunguliwa.",
   "Experimental updates": "Masasisho ya majaribio",
   "Choose development or stable releases.": "Washa kwa matoleo ya majaribio au zima kwa matoleo thabiti."
 }

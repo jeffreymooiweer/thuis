@@ -58,7 +58,7 @@
   "Cannot change {0}: {1}": "{0}을(를) 변경할 수 없습니다: {1}",
   "Kept for: {0}": "다음 기능을 위해 유지: {0}",
   "Check for updates automatically": "업데이트 자동 확인",
-  "Every 6 hours while the launcher is open.": "홈 화면이 열려 있는 동안 6시간마다 확인합니다.",
+  "Every hour while the launcher is open.": "홈 화면이 열려 있는 동안 한 시간마다 확인합니다.",
   "Experimental updates": "실험적 업데이트",
   "Choose development or stable releases.": "켜면 개발 버전, 끄면 안정 버전을 받습니다."
 }

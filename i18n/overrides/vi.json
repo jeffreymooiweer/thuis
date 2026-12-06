@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Không thể thay đổi {0}: {1}",
   "Kept for: {0}": "Giữ lại cho: {0}",
   "Check for updates automatically": "Tự động kiểm tra bản cập nhật",
-  "Every 6 hours while the launcher is open.": "Mỗi 6 giờ khi màn hình chính đang mở.",
+  "Every hour while the launcher is open.": "Mỗi giờ khi màn hình chính đang mở.",
   "Experimental updates": "Bản cập nhật thử nghiệm",
   "Choose development or stable releases.": "Bật để nhận bản phát triển, tắt để nhận bản ổn định."
 }

@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Ekki er hægt að breyta {0}: {1}",
   "Kept for: {0}": "Haldið fyrir: {0}",
   "Check for updates automatically": "Leita sjálfkrafa að uppfærslum",
-  "Every 6 hours while the launcher is open.": "Á sex klukkustunda fresti meðan heimaskjárinn er opinn.",
+  "Every hour while the launcher is open.": "Á klukkustundar fresti meðan heimaskjárinn er opinn.",
   "Experimental updates": "Tilraunauppfærslur",
   "Choose development or stable releases.": "Kveikt fyrir þróunarútgáfur, slökkt fyrir stöðugar útgáfur."
 }

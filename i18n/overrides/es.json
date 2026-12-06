@@ -62,7 +62,7 @@
   "This scan checks packages, not consent or network traffic. No result means neither spyware-free nor infected.": "Este análisis comprueba las aplicaciones instaladas. No verifica el consentimiento ni el tráfico de red y no puede confirmar ni descartar la presencia de software espía.",
   "Select apps to disable. Open a name to read the consequences.": "Seleccione las aplicaciones que desea desactivar. Pulse un nombre para leer las consecuencias.",
   "Check for updates automatically": "Buscar actualizaciones automáticamente",
-  "Every 6 hours while the launcher is open.": "Cada 6 horas mientras la pantalla de inicio está abierta.",
+  "Every hour while the launcher is open.": "Cada hora mientras la pantalla de inicio está abierta.",
   "Experimental updates": "Actualizaciones experimentales",
   "Choose development or stable releases.": "Activa para versiones de desarrollo o desactiva para versiones estables."
 }

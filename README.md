@@ -23,7 +23,7 @@ The full file names start with **Thuis-Installer** and include the version. If y
 
 ## Update the TV app
 
-By default, Thuis checks GitHub for new releases every six hours while the launcher is open. If a check fails, Thuis tries again after 30 minutes. When you return to Thuis, it checks if one is due. A reminder appears in the upper-right corner of the home screen when an update is available. Choose **View update** to see the details, then **Install update** when you are ready. Android asks you to confirm.
+By default, Thuis checks GitHub for new releases once an hour while the launcher is open. Time spent in another app or with the TV off counts toward that hour. If a check is due, Thuis runs it shortly after you return. If a check fails, Thuis tries again after 30 minutes. A reminder appears in the upper-right corner of the home screen when an update is available. Choose **View update** to see the details, then **Install update** when you are ready. Android asks you to confirm.
 
 To change this, open **Settings → Help and guidance → Launcher updates**. Turn **Check for updates automatically** on or off. With it off, choose **Check now** whenever you want to look for an update.
 

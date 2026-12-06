@@ -160,7 +160,7 @@ root.ThuisSetup={create(ctx){
       versions.id='launcherUpdateVersions';status.id='launcherUpdateStatus';status.setAttribute('role','status');
       const check=modalButton(tr("Check now"),'checkLauncherUpdate'),install=modalButton(tr("Install update"),'installLauncherUpdate',true);
       check.id='launcherUpdateCheck';install.id='launcherUpdateInstall';install.hidden=true;
-      const automatic=setting(tr("Check for updates automatically"),tr("Every 6 hours while the launcher is open."),true,'automaticLauncherUpdates');
+      const automatic=setting(tr("Check for updates automatically"),tr("Every hour while the launcher is open."),true,'automaticLauncherUpdates');
       automatic.id='launcherAutomaticUpdates';automatic.hidden=true;
       const experimental=setting(tr("Experimental updates"),tr("Choose development or stable releases."),true,'experimentalLauncherUpdates');
       experimental.id='launcherExperimentalUpdates';experimental.hidden=true;

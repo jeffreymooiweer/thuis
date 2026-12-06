@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Tidak dapat mengubah {0}: {1}",
   "Kept for: {0}": "Dipertahankan untuk: {0}",
   "Check for updates automatically": "Periksa pembaruan secara otomatis",
-  "Every 6 hours while the launcher is open.": "Setiap 6 jam saat layar utama terbuka.",
+  "Every hour while the launcher is open.": "Setiap jam saat layar utama terbuka.",
   "Experimental updates": "Pembaruan eksperimental",
   "Choose development or stable releases.": "Aktifkan untuk versi pengembangan, nonaktifkan untuk versi stabil."
 }

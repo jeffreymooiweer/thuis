@@ -62,7 +62,7 @@
   "Kept for: {0}": "এর জন্য রাখা হয়েছে: {0}",
   "Details for {0}": "{0} সম্পর্কে বিস্তারিত",
   "Check for updates automatically": "আপডেট স্বয়ংক্রিয়ভাবে পরীক্ষা করুন",
-  "Every 6 hours while the launcher is open.": "হোম স্ক্রিন খোলা থাকলে প্রতি ৬ ঘণ্টায়।",
+  "Every hour while the launcher is open.": "হোম স্ক্রিন খোলা থাকলে প্রতি ঘণ্টায়।",
   "Experimental updates": "পরীক্ষামূলক আপডেট",
   "Choose development or stable releases.": "উন্নয়ন সংস্করণের জন্য চালু করুন অথবা স্থিতিশীল সংস্করণের জন্য বন্ধ করুন।"
 }

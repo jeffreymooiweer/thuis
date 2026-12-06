@@ -65,7 +65,7 @@
   "Review the recognition service below. Disabling only its consent screen does not stop the service.": "Examinez le service de reconnaissance ci-dessous. Désactiver uniquement son écran de consentement ne suffit pas à arrêter le service.",
   "Select apps to disable. Open a name to read the consequences.": "Cochez les applications à désactiver. Cliquez sur un nom pour connaître les conséquences.",
   "Check for updates automatically": "Rechercher automatiquement les mises à jour",
-  "Every 6 hours while the launcher is open.": "Toutes les 6 heures lorsque l’écran d’accueil est ouvert.",
+  "Every hour while the launcher is open.": "Toutes les heures lorsque l’écran d’accueil est ouvert.",
   "Experimental updates": "Mises à jour expérimentales",
   "Choose development or stable releases.": "Activez pour les versions de développement, désactivez pour les versions stables."
 }

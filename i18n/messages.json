@@ -17046,8 +17046,8 @@
       "app/src/main/assets/setup.js"
     ]
   },
-  "Every 6 hours while the launcher is open.": {
-    "source": "Every 6 hours while the launcher is open.",
+  "Every hour while the launcher is open.": {
+    "source": "Every hour while the launcher is open.",
     "language": "en",
     "references": [
       "app/src/main/assets/setup.js"

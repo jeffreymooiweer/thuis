@@ -58,7 +58,7 @@
   "Cannot change {0}: {1}": "Није могуће променити {0}: {1}",
   "Kept for: {0}": "Задржано за: {0}",
   "Check for updates automatically": "Аутоматски проверавај ажурирања",
-  "Every 6 hours while the launcher is open.": "Сваких 6 сати док је почетни екран отворен.",
+  "Every hour while the launcher is open.": "Сваког сата док је почетни екран отворен.",
   "Experimental updates": "Експериментална ажурирања",
   "Choose development or stable releases.": "Укључите за развојне верзије, искључите за стабилне."
 }

@@ -102,7 +102,7 @@
   "Cannot change {0}: {1}": "يتعذر تغيير {0}: {1}",
   "Kept for: {0}": "تم الاحتفاظ به من أجل: {0}",
   "Check for updates automatically": "البحث عن التحديثات تلقائيًا",
-  "Every 6 hours while the launcher is open.": "كل 6 ساعات ما دامت الشاشة الرئيسية مفتوحة.",
+  "Every hour while the launcher is open.": "كل ساعة ما دامت الشاشة الرئيسية مفتوحة.",
   "Experimental updates": "تحديثات تجريبية",
   "Choose development or stable releases.": "فعّل الخيار لإصدارات التطوير أو أوقفه للإصدارات المستقرة."
 }

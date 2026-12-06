@@ -30,12 +30,13 @@ import java.util.HashSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import org.json.JSONObject;
 
 /** Owned by the foreground launcher. The system handles every installation confirmation. */
 final class LauncherUpdates {
     static final int SOURCE_PERMISSION = 806;
-    static final long INTERVAL = 6 * 60 * 60 * 1000L;
+    static final long INTERVAL = 60 * 60 * 1000L;
     private static final long RETRY = 30 * 60 * 1000L;
     private final Activity activity;
     private final FrameLayout root;
@@ -49,6 +50,7 @@ final class LauncherUpdates {
     private final Runnable openSettings;
     private final Consumer<JSONObject> menuState;
     private final UpdateFeed.Source readRelease;
+    private final LongSupplier wallTime;
     private final String current;
     private final File directory;
     private UpdateFeed.Release offered;
@@ -62,17 +64,18 @@ final class LauncherUpdates {
     private File downloaded;
 
     LauncherUpdates(Activity activity, FrameLayout root, String version, Runnable openSettings, Consumer<JSONObject> menuState) {
-        this(activity, root, version, openSettings, menuState, UpdateFeed::check);
+        this(activity, root, version, openSettings, menuState, UpdateFeed::check, System::currentTimeMillis);
     }
 
     LauncherUpdates(Activity activity, FrameLayout root, String version, Runnable openSettings,
-                    Consumer<JSONObject> menuState, UpdateFeed.Source readRelease) {
+                    Consumer<JSONObject> menuState, UpdateFeed.Source readRelease, LongSupplier wallTime) {
         this.activity = activity;
         this.root = root;
         this.current = version;
         this.openSettings = openSettings;
         this.menuState = menuState;
         this.readRelease = readRelease;
+        this.wallTime = wallTime;
         directory = new File(activity.getCacheDir(), "launcher-updates");
         prefs = activity.getSharedPreferences("launcher-updates", Context.MODE_PRIVATE);
         installer = StoreInstaller.get(activity);
@@ -104,13 +107,15 @@ final class LauncherUpdates {
 
     private void automatic() {
         if (closed || !foreground || !automaticChecks()) return;
-        long now = System.currentTimeMillis();
-        long next = channel().equals(prefs.getString("offerBranch", "")) ? prefs.getLong("next", 0L) : 0L;
-        if (next <= now || next > now + INTERVAL) {
+        long now = wallTime.getAsLong();
+        long lastCheck = prefs.getLong("lastCheckAt", 0L);
+        long interval = prefs.getBoolean("lastCheckFailed", false) ? RETRY : INTERVAL;
+        long elapsed = now - lastCheck;
+        if (!channel().equals(prefs.getString("offerBranch", "")) || lastCheck <= 0 || elapsed < 0 || elapsed >= interval) {
             if (busy()) schedule(RETRY);
             else check(true);
         }
-        else { notifyAvailable(); schedule(next - now); }
+        else { notifyAvailable(); schedule(interval - elapsed); }
     }
 
     private void schedule(long delay) {
@@ -176,7 +181,7 @@ final class LauncherUpdates {
         shown = "";
         status = "idle";
         hideBanner();
-        prefs.edit().putBoolean("experimentalUpdates", enabled).remove("offerBranch").remove("next")
+        prefs.edit().putBoolean("experimentalUpdates", enabled).remove("offerBranch").remove("lastCheckAt").remove("lastCheckFailed")
                 .remove("version").remove("sha").remove("bytes").apply();
         ui.removeCallbacks(periodic);
         if (automaticChecks()) check(false);
@@ -206,7 +211,8 @@ final class LauncherUpdates {
         if (closed || generation != channelGeneration) return;
         checking = false;
         long pause = success ? INTERVAL : RETRY;
-        SharedPreferences.Editor edit = prefs.edit().putString("offerBranch", channel()).putLong("next", System.currentTimeMillis() + pause);
+        SharedPreferences.Editor edit = prefs.edit().putString("offerBranch", channel())
+                .putLong("lastCheckAt", wallTime.getAsLong()).putBoolean("lastCheckFailed", !success).remove("next");
         if (success) {
             if (banner != null && (result == null || !shown.equals(result.version))) hideBanner();
             offered = result;

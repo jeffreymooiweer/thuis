@@ -57,7 +57,7 @@
   "Cannot change {0}: {1}": "Não é possível alterar {0}: {1}",
   "Kept for: {0}": "Mantido para: {0}",
   "Check for updates automatically": "Verificar atualizações automaticamente",
-  "Every 6 hours while the launcher is open.": "A cada 6 horas enquanto a tela inicial estiver aberta.",
+  "Every hour while the launcher is open.": "A cada hora enquanto a tela inicial estiver aberta.",
   "Experimental updates": "Atualizações experimentais",
   "Choose development or stable releases.": "Ative para versões de desenvolvimento ou desative para versões estáveis."
 }
